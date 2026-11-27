@@ -1,10 +1,89 @@
 @import "tailwindcss";
 
+/*
+ * ELMICH AI STUDIO — DESIGN SYSTEM (Giai đoạn 1 làm mới giao diện)
+ * Hướng: TỐI CAO CẤP phát triển từ bản sắc cũ (#18191A / #1877F2).
+ * Mọi màu/thang đo khai báo tại @theme dưới đây — giai đoạn 2 muốn đổi tông
+ * chỉ sửa đúng 1 chỗ này. Các component cũ dùng hex trực tiếp vẫn chạy bình
+ * thường; component mới (stream/*, common đã làm mới) dùng token:
+ *   bg-ink, bg-panel, bg-panel-2, border-line, text-mist, bg-brand...
+ */
+@theme {
+  --font-sans: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+
+  /* Nền & bề mặt */
+  --color-ink: #101214;        /* nền chính của app */
+  --color-ink-deep: #0a0b0d;   /* nền sâu (màn khóa, vùng chìm) */
+  --color-panel: #17191c;      /* bề mặt thẻ/panel chính */
+  --color-panel-2: #1f2226;    /* bề mặt nâng (hover, popover) */
+  --color-panel-3: #26292f;    /* bề mặt nâng cao nhất / ô nhập */
+
+  /* Viền mềm */
+  --color-line: #2a2d33;
+  --color-line-strong: #3b3e45;
+
+  /* Thương hiệu Elmich */
+  --color-brand: #1877f2;
+  --color-brand-strong: #0f66dc;
+  --color-brand-deep: #0b4fa8;
+  --color-brand-soft: #1877f21f;
+
+  /* Chữ */
+  --color-mist: #edf1f7;       /* chữ chính */
+  --color-mist-2: #a9b0bc;     /* chữ phụ */
+  --color-mist-3: #6e757f;     /* chữ mờ / gợi ý */
+
+  /* Thang bo góc riêng của hệ mới */
+  --radius-card: 20px;
+  --radius-tile: 16px;
+
+  /* Bóng đổ */
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.35), 0 10px 30px -14px rgb(0 0 0 / 0.55);
+  --shadow-pop: 0 16px 48px -12px rgb(0 0 0 / 0.65);
+  --shadow-brand: 0 10px 26px -10px rgb(24 119 242 / 0.55);
+
+  /* Animation nhẹ */
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-rise: rise 0.45s cubic-bezier(0.22, 0.8, 0.32, 1) both;
+  --animate-progress-slide: progress-slide 1.4s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  from { background-position: -400px 0; }
+  to { background-position: 400px 0; }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes progress-slide {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(320%); }
+}
+
+/* Gradient thương hiệu dùng cho nút chính / ô logo */
+@utility bg-brand-gradient {
+  background-image: linear-gradient(135deg, #2b8af7 0%, #1877f2 55%, #0f66dc 100%);
+}
+
 body {
-  background-color: #18191A;
-  color: #E4E6EB;
+  background-color: var(--color-ink);
+  color: var(--color-mist);
+  font-family: var(--font-sans);
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
+}
+
+::selection {
+  background: rgb(24 119 242 / 0.4);
+}
+
+/* Scrollbar mảnh toàn app (bổ sung cho .custom-scrollbar sẵn có) */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line) transparent;
 }
 
 /* Safe area support for iOS notched screens and Android gesture bars */
@@ -15,4 +94,3 @@ body {
 .pt-safe {
   padding-top: max(env(safe-area-inset-top, 0px), 12px);
 }
-

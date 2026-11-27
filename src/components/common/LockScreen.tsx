@@ -19,19 +19,21 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlock }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-[300] bg-[#18191A] flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-      <div className="bg-[#242526] border border-[#3E4042] rounded-2xl sm:rounded-3xl p-5 sm:p-8 max-w-md w-full shadow-2xl relative overflow-hidden text-center my-auto">
-        <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-[#1877F2]/10 border border-[#1877F2]/20 flex items-center justify-center mx-auto mb-4 sm:mb-6 text-[#1877F2]">
+    <div className="fixed inset-0 z-[300] bg-ink-deep flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+      {/* Quầng sáng thương hiệu phía sau thẻ */}
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(560px_circle_at_50%_38%,rgba(24,119,242,0.16),transparent_65%)]" />
+      <div className="relative bg-panel border border-line rounded-[28px] p-5 sm:p-8 max-w-md w-full shadow-pop text-center my-auto animate-rise">
+        <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-tile bg-brand-soft border border-brand/25 flex items-center justify-center mx-auto mb-4 sm:mb-6 text-brand">
           <Lock size={26} className="sm:w-8 sm:h-8" />
         </div>
-        
-        <h2 className="text-xl sm:text-2xl font-bold text-white mb-2">Elmich AI Design Studio</h2>
-        <p className="text-xs sm:text-sm text-gray-400 mb-6 sm:mb-8 leading-relaxed">Nền tảng trí tuệ nhân tạo chuyên biệt cho thiết kế sản phẩm, bao bì & kiểm duyệt Elmich</p>
-        
+
+        <h2 className="text-xl sm:text-2xl font-bold text-mist mb-2">Elmich AI Design Studio</h2>
+        <p className="text-xs sm:text-sm text-mist-2 mb-6 sm:mb-8 leading-relaxed">Nền tảng trí tuệ nhân tạo chuyên biệt cho thiết kế sản phẩm, bao bì & kiểm duyệt Elmich</p>
+
         <form onSubmit={handlePasswordSubmit} className="space-y-4 text-left">
           <div>
-            <label className="block text-xs font-bold text-gray-300 uppercase mb-2">Nhập mã truy cập</label>
-            <input 
+            <label className="block text-xs font-bold text-mist-2 uppercase mb-2">Nhập mã truy cập</label>
+            <input
               type="password"
               value={passwordInput}
               onChange={(e) => {
@@ -39,7 +41,7 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlock }) => {
                 setPasswordError('');
               }}
               placeholder="••••••••"
-              className="w-full bg-[#18191A] border border-[#3E4042] rounded-xl px-4 py-3 sm:py-3.5 text-white placeholder-gray-500 text-center tracking-widest text-base sm:text-lg font-mono focus:outline-none focus:border-[#1877F2] transition-colors"
+              className="w-full bg-ink border border-line rounded-xl px-4 py-3 sm:py-3.5 text-mist placeholder:text-mist-3 text-center tracking-widest text-base sm:text-lg font-mono focus:outline-none focus:border-brand transition-colors"
               autoFocus
             />
           </div>
@@ -50,14 +52,14 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlock }) => {
 
           <button
             type="submit"
-            className="w-full min-h-[48px] py-3.5 sm:py-4 bg-[#1877F2] hover:bg-blue-600 text-white font-bold rounded-xl text-sm transition-all flex items-center justify-center gap-2 shadow-lg hover:shadow-blue-500/20 active:scale-[0.99] cursor-pointer"
+            className="w-full min-h-[48px] py-3.5 sm:py-4 bg-brand-gradient text-white font-bold rounded-xl text-sm transition-all flex items-center justify-center gap-2 shadow-brand hover:brightness-110 active:scale-[0.99] cursor-pointer"
           >
             <span>Mở khóa Studio</span>
             <ArrowRight size={18} />
           </button>
         </form>
 
-        <div className="mt-6 sm:mt-8 pt-4 sm:pt-6 border-t border-[#3E4042]/50 flex items-center justify-center gap-2 text-xs text-gray-500">
+        <div className="mt-6 sm:mt-8 pt-4 sm:pt-6 border-t border-line/60 flex items-center justify-center gap-2 text-xs text-mist-3">
           <ShieldCheck size={14} className="text-emerald-500" />
           <span>Bảo mật nội bộ Elmich Vietnam</span>
         </div>

@@ -17,35 +17,35 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenHandbook,
 }) => {
   return (
-    <header className="sticky top-0 z-40 w-full bg-[#242526] border-b border-[#3E4042] px-4 py-2 flex items-center justify-between select-none shadow-md">
+    <header className="sticky top-0 z-40 w-full bg-panel/85 backdrop-blur-md border-b border-line px-4 py-2 flex items-center justify-between select-none">
       {/* Brand logo & title */}
       <button
         type="button"
         onClick={onSelectStudio}
         className="flex items-center gap-3 hover:opacity-90 transition-opacity text-left cursor-pointer"
       >
-        <div className="w-9 h-9 rounded-xl bg-[#1877F2] text-white flex items-center justify-center font-black shadow-md shadow-blue-500/20">
+        <div className="w-9 h-9 rounded-tile bg-brand-gradient text-white flex items-center justify-center font-black shadow-brand">
           AE
         </div>
         <div>
-          <h1 className="text-sm font-bold text-white tracking-tight leading-tight">
+          <h1 className="text-sm font-bold text-mist tracking-tight leading-tight">
             Ai Image Elmich
           </h1>
-          <p className="text-[10px] text-gray-400 leading-none">
+          <p className="text-[10px] text-mist-2 leading-none">
             Elmich AI Design Studio
           </p>
         </div>
       </button>
 
       {/* Navigation tabs (Desktop & Tablet) */}
-      <nav className="hidden md:flex items-center gap-1 bg-[#18191A] p-1 rounded-xl border border-[#3E4042]">
+      <nav className="hidden md:flex items-center gap-1 bg-ink p-1 rounded-xl border border-line">
         <button
           type="button"
           onClick={onSelectStudio}
           className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
             viewMode === 'studio'
-              ? 'bg-[#1877F2] text-white shadow-sm'
-              : 'text-gray-400 hover:text-white hover:bg-[#242526]'
+              ? 'bg-brand-gradient text-white shadow-brand'
+              : 'text-mist-2 hover:text-mist hover:bg-panel-2'
           }`}
         >
           <Home size={15} />
@@ -58,7 +58,7 @@ export const Header: React.FC<HeaderProps> = ({
           className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
             viewMode === 'chat'
               ? 'bg-pink-600 text-white shadow-sm'
-              : 'text-gray-400 hover:text-white hover:bg-[#242526]'
+              : 'text-mist-2 hover:text-mist hover:bg-panel-2'
           }`}
         >
           <MessageCircle size={15} />
@@ -71,7 +71,7 @@ export const Header: React.FC<HeaderProps> = ({
           className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
             viewMode === 'history'
               ? 'bg-amber-600 text-white shadow-sm'
-              : 'text-gray-400 hover:text-white hover:bg-[#242526]'
+              : 'text-mist-2 hover:text-mist hover:bg-panel-2'
           }`}
         >
           <History size={15} />
@@ -84,10 +84,10 @@ export const Header: React.FC<HeaderProps> = ({
         <button
           type="button"
           onClick={onOpenHandbook}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#18191A] hover:bg-[#3A3B3C] border border-[#3E4042] text-xs font-bold text-gray-300 hover:text-white transition-all cursor-pointer shadow-sm"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-ink hover:bg-panel-2 border border-line text-xs font-bold text-mist-2 hover:text-mist transition-all cursor-pointer"
           title="Xem Handbook & Hướng dẫn kỹ thuật"
         >
-          <BookOpen size={15} className="text-[#1877F2]" />
+          <BookOpen size={15} className="text-brand" />
           <span className="hidden sm:inline">Sổ Tay (Handbook)</span>
         </button>
       </div>
