@@ -46,17 +46,22 @@ export const StreamSection: React.FC<StreamSectionProps> = ({
         initial={{ opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.25 }}
-        className="w-full flex items-center gap-3 bg-panel border border-line rounded-tile px-4 py-3 text-left hover:border-line-strong hover:bg-panel-2 transition-colors cursor-pointer group"
+        className="w-full flex items-center gap-3 bg-panel border border-line rounded-[20px] shadow-card px-4 py-3 text-left hover:border-line-strong hover:bg-panel-2 transition-colors cursor-pointer group"
       >
-        <span className="w-6 h-6 shrink-0 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 flex items-center justify-center">
+        <span className="w-6 h-6 shrink-0 rounded-full bg-mint-soft border border-mint/40 text-emerald-600 flex items-center justify-center">
           <Check size={13} strokeWidth={3} />
         </span>
-        <span className="flex-1 min-w-0 flex items-baseline gap-2">
+        <span className="flex-1 min-w-0 flex items-baseline gap-2.5">
+          <span className="spec-label shrink-0">
+            {String(index).padStart(2, '0')}
+          </span>
           <span className="text-[13px] font-bold text-mist whitespace-nowrap">
-            {index}. {title}
+            {title}
           </span>
           {summary && (
-            <span className="text-xs text-mist-2 truncate">{summary}</span>
+            <span className="font-mono text-[11px] text-mist-2 truncate">
+              {summary}
+            </span>
           )}
         </span>
         <span className="shrink-0 inline-flex items-center gap-1 text-[11px] font-bold text-brand opacity-80 group-hover:opacity-100 transition-opacity">
@@ -69,16 +74,18 @@ export const StreamSection: React.FC<StreamSectionProps> = ({
 
   if (status === 'todo') {
     return (
-      <div className="w-full flex items-center gap-3 bg-panel/50 border border-line/60 rounded-tile px-4 py-3 select-none">
-        <span className="w-6 h-6 shrink-0 rounded-full border border-line-strong text-mist-3 flex items-center justify-center text-[11px] font-bold">
-          {index}
+      <div className="w-full flex items-center gap-3 bg-panel/60 border border-line rounded-[20px] px-4 py-3 select-none">
+        <span className="w-6 h-6 shrink-0 rounded-full border border-line text-mist-3 flex items-center justify-center font-mono text-[10px] font-medium">
+          {String(index).padStart(2, '0')}
         </span>
-        <span className="flex-1 min-w-0 flex items-baseline gap-2">
+        <span className="flex-1 min-w-0 flex items-baseline gap-2.5">
           <span className="text-[13px] font-bold text-mist-3 whitespace-nowrap">
-            {index}. {title}
+            {title}
           </span>
           {summary && (
-            <span className="text-xs text-mist-3 truncate">{summary}</span>
+            <span className="font-mono text-[11px] text-mist-3 truncate">
+              {summary}
+            </span>
           )}
         </span>
         <ChevronRight size={14} className="text-mist-3 shrink-0" />
@@ -92,15 +99,18 @@ export const StreamSection: React.FC<StreamSectionProps> = ({
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, ease: 'easeOut' }}
-      className="bg-panel border border-line rounded-card shadow-card overflow-hidden"
+      className="bg-panel border border-line rounded-[24px] shadow-card overflow-hidden"
     >
       <header className="flex items-center gap-3 px-4 sm:px-5 pt-4 pb-1">
-        <span className="w-7 h-7 shrink-0 rounded-full bg-brand-gradient text-white flex items-center justify-center text-xs font-black shadow-brand">
-          {icon ?? index}
+        <span className="h-7 min-w-7 px-1 shrink-0 rounded-full bg-banana-soft border border-banana/50 text-mist flex items-center justify-center font-mono text-[11px] font-semibold">
+          {icon ?? String(index).padStart(2, '0')}
         </span>
-        <h3 className="text-sm sm:text-[15px] font-bold text-mist">
+        <h3 className="text-[15px] sm:text-base font-display font-bold text-mist">
           {title}
         </h3>
+        <span className="spec-label ml-auto hidden sm:block">
+          Bước {String(index).padStart(2, '0')}
+        </span>
       </header>
       <div className="px-4 sm:px-5 py-4">{children}</div>
     </motion.section>

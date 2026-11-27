@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import { ChevronRight, Clock3, History, MessageCircle, Search } from 'lucide-react';
+import { MascotEmpty, MascotGreeting } from './Mascot';
 
 export interface AppTile {
   id: string;
@@ -43,6 +44,23 @@ const TOOL_META: Record<string, { description: string; group: string }> = {
 };
 
 const GROUP_ORDER = ['Ảnh sản phẩm', 'Bao bì', 'Tiện ích', 'Khác'];
+
+/** Màu kẹo cho icon-chip theo NHÓM công cụ (phương án B — mỗi nhóm 1 màu,
+ *  giữ nhất quán trong nhóm thay vì mỗi công cụ 1 màu như trước). */
+const GROUP_CHIP: Record<string, string> = {
+  'Ảnh sản phẩm': 'bg-sky text-white',
+  'Bao bì': 'bg-banana text-mist',
+  'Tiện ích': 'bg-mint text-white',
+  'Khác': 'bg-blush text-white',
+};
+
+/** Chấm màu nhỏ cạnh tiêu đề nhóm — cùng hệ màu với icon-chip của nhóm. */
+const GROUP_DOT: Record<string, string> = {
+  'Ảnh sản phẩm': 'bg-sky',
+  'Bao bì': 'bg-banana',
+  'Tiện ích': 'bg-mint',
+  'Khác': 'bg-blush',
+};
 
 const formatJobTime = (ts: number): string => {
   try {
@@ -100,14 +118,18 @@ export const AppHomeScreen: React.FC<AppHomeScreenProps> = ({
   return (
     <div className="flex-1 w-full overflow-y-auto custom-scrollbar px-3 sm:px-6 py-6 sm:py-10 pb-24 md:pb-12">
       <div className="mx-auto w-full max-w-5xl flex flex-col gap-7 animate-rise">
-        {/* Tiêu đề */}
-        <div className="text-center space-y-1.5">
-          <h2 className="text-2xl sm:text-3xl font-black text-mist tracking-tight">
-            Ai Image Elmich Studio
-          </h2>
-          <p className="text-xs sm:text-sm text-mist-2">
-            Hệ thống thiết kế đồ họa & kiểm định bao bì gia dụng thông minh
-          </p>
+        {/* Tiêu đề + khỉ thợ chào */}
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-5 text-center sm:text-left">
+          <MascotGreeting size={120} className="shrink-0" />
+          <div className="space-y-1.5">
+            <h2 className="text-3xl sm:text-4xl font-display font-bold text-mist tracking-tight">
+              Ai Image Elmich Studio
+            </h2>
+            <p className="text-xs sm:text-sm text-mist-2">
+              Chào bạn, khỉ thợ sẵn sàng rồi! Hệ thống thiết kế đồ họa & kiểm
+              định bao bì gia dụng thông minh
+            </p>
+          </div>
         </div>
 
         {/* Tìm kiếm công cụ */}
@@ -121,7 +143,7 @@ export const AppHomeScreen: React.FC<AppHomeScreenProps> = ({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Tìm công cụ… ví dụ: bao bì, nền trắng, màu"
-            className="w-full bg-panel border border-line rounded-2xl pl-11 pr-4 py-3.5 text-sm text-mist placeholder:text-mist-3 outline-none focus:border-brand/70 shadow-card transition-colors"
+            className="w-full bg-panel border border-line rounded-full shadow-card pl-11 pr-4 py-3.5 text-sm text-mist placeholder:text-mist-3 outline-none focus:border-brand/70 transition-colors"
           />
         </div>
 
@@ -129,10 +151,8 @@ export const AppHomeScreen: React.FC<AppHomeScreenProps> = ({
         {!normalizedQuery && recentJobs && recentJobs.length > 0 && (
           <section>
             <div className="flex items-center gap-2 mb-3 px-0.5">
-              <Clock3 size={14} className="text-brand" />
-              <h3 className="text-xs font-bold uppercase tracking-[0.12em] text-mist-2">
-                Việc gần đây
-              </h3>
+              <Clock3 size={13} className="text-mist-3" />
+              <h3 className="spec-label">Việc gần đây</h3>
             </div>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
               {recentJobs.map((job) => (
@@ -141,12 +161,12 @@ export const AppHomeScreen: React.FC<AppHomeScreenProps> = ({
                   type="button"
                   onClick={onSelectHistory}
                   whileTap={{ scale: 0.97 }}
-                  className="flex items-center gap-3 bg-panel border border-line rounded-tile p-2.5 text-left hover:border-line-strong hover:bg-panel-2 transition-colors cursor-pointer"
+                  className="flex items-center gap-3 bg-panel border border-line rounded-[20px] shadow-card p-2.5 text-left hover:border-line-strong hover:bg-panel-2 transition-colors cursor-pointer"
                 >
                   <img
                     src={job.imageUrl}
                     alt={job.productName}
-                    className="w-12 h-12 rounded-lg object-cover border border-line shrink-0 bg-ink"
+                    className="w-12 h-12 rounded-xl object-cover border border-line shrink-0 bg-ink"
                     referrerPolicy="no-referrer"
                   />
                   <span className="min-w-0">
@@ -156,7 +176,7 @@ export const AppHomeScreen: React.FC<AppHomeScreenProps> = ({
                     <span className="block text-[11px] text-mist-2 truncate">
                       {job.toolTitle}
                     </span>
-                    <span className="block text-[10px] text-mist-3">
+                    <span className="block font-mono text-[10px] text-mist-3">
                       {formatJobTime(job.timestamp)}
                     </span>
                   </span>
@@ -169,7 +189,8 @@ export const AppHomeScreen: React.FC<AppHomeScreenProps> = ({
         {/* Các nhóm công cụ — thẻ lớn */}
         {groups.map((group) => (
           <section key={group.name}>
-            <h3 className="text-xs font-bold uppercase tracking-[0.12em] text-mist-2 mb-3 px-0.5">
+            <h3 className="spec-label mb-3 px-0.5 flex items-center gap-2">
+              <span className={`w-2 h-2 rounded-full ${GROUP_DOT[group.name] ?? 'bg-blush'}`} />
               {group.name}
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -182,12 +203,12 @@ export const AppHomeScreen: React.FC<AppHomeScreenProps> = ({
                   className="flex items-start gap-3.5 bg-panel border border-line rounded-card shadow-card p-4 text-left hover:border-line-strong hover:bg-panel-2 transition-colors cursor-pointer group"
                 >
                   <span
-                    className={`w-12 h-12 shrink-0 rounded-tile ${tool.color} text-white flex items-center justify-center shadow-lg`}
+                    className={`w-12 h-12 shrink-0 rounded-tile ${GROUP_CHIP[group.name] ?? 'bg-blush text-white'} flex items-center justify-center shadow-card`}
                   >
                     {tool.icon}
                   </span>
                   <span className="flex-1 min-w-0">
-                    <span className="flex items-center gap-1 text-sm font-bold text-mist leading-snug">
+                    <span className="flex items-center gap-1 text-[15px] font-display font-bold text-mist leading-snug">
                       {tool.title}
                       <ChevronRight
                         size={14}
@@ -208,11 +229,11 @@ export const AppHomeScreen: React.FC<AppHomeScreenProps> = ({
                   whileTap={{ scale: 0.98 }}
                   className="flex items-start gap-3.5 bg-panel border border-line rounded-card shadow-card p-4 text-left hover:border-line-strong hover:bg-panel-2 transition-colors cursor-pointer group"
                 >
-                  <span className="w-12 h-12 shrink-0 rounded-tile bg-gray-500 text-white flex items-center justify-center shadow-lg">
+                  <span className="w-12 h-12 shrink-0 rounded-tile bg-mint text-white flex items-center justify-center shadow-card">
                     <History size={24} />
                   </span>
                   <span className="flex-1 min-w-0">
-                    <span className="flex items-center gap-1 text-sm font-bold text-mist leading-snug">
+                    <span className="flex items-center gap-1 text-[15px] font-display font-bold text-mist leading-snug">
                       Lịch sử
                       <ChevronRight
                         size={14}
@@ -230,9 +251,13 @@ export const AppHomeScreen: React.FC<AppHomeScreenProps> = ({
         ))}
 
         {normalizedQuery && visibleTools.length === 0 && (
-          <p className="text-center text-sm text-mist-2 py-8">
-            Không tìm thấy công cụ nào khớp “{query}”.
-          </p>
+          <div className="flex flex-col items-center gap-3 py-8">
+            <MascotEmpty size={88} />
+            <p className="text-center text-sm text-mist-2">
+              Khỉ thợ chưa tìm thấy công cụ nào khớp “{query}” — thử từ khoá
+              khác nhé.
+            </p>
+          </div>
         )}
 
         {/* Trợ lý Chat AI */}
@@ -240,10 +265,10 @@ export const AppHomeScreen: React.FC<AppHomeScreenProps> = ({
           type="button"
           onClick={onSelectChat}
           whileTap={{ scale: 0.98 }}
-          className="w-full flex items-center justify-center gap-2.5 sm:gap-3 min-h-[56px] rounded-card bg-gradient-to-r from-pink-600 to-rose-600 text-white shadow-pop hover:brightness-110 transition-all cursor-pointer"
+          className="w-full flex items-center justify-center gap-2.5 sm:gap-3 min-h-[56px] rounded-full bg-banana text-mist shadow-card hover:brightness-105 transition-all cursor-pointer"
         >
           <MessageCircle size={24} className="sm:w-[28px] sm:h-[28px]" />
-          <span className="font-bold text-sm sm:text-base">Trợ lý Chat Tư Vấn Đồ Họa AI</span>
+          <span className="font-display font-bold text-base sm:text-lg">Trợ lý Chat Tư Vấn Đồ Họa AI</span>
         </motion.button>
       </div>
     </div>

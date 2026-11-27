@@ -1,46 +1,67 @@
 @import "tailwindcss";
 
 /*
- * ELMICH AI STUDIO — DESIGN SYSTEM (Giai đoạn 1 làm mới giao diện)
- * Hướng: TỐI CAO CẤP phát triển từ bản sắc cũ (#18191A / #1877F2).
- * Mọi màu/thang đo khai báo tại @theme dưới đây — giai đoạn 2 muốn đổi tông
- * chỉ sửa đúng 1 chỗ này. Các component cũ dùng hex trực tiếp vẫn chạy bình
- * thường; component mới (stream/*, common đã làm mới) dùng token:
- *   bg-ink, bg-panel, bg-panel-2, border-line, text-mist, bg-brand...
+ * ELMICH AI STUDIO — DESIGN SYSTEM
+ * Phương án B (Khôi chốt 2026-11-28): "STUDIO SÁNG VUI NHỘN" — nền kem ấm
+ * sáng, thẻ trắng bo tròn lớn, bóng đổ mềm ấm, xanh Elmich #1877F2 là
+ * accent chính, VÀNG CHUỐI là accent phụ vui nhộn, thêm màu kẹo tiết chế
+ * theo nhóm công cụ (mint / blush / sky / grape). Linh vật: khỉ thợ
+ * streetwear iOhk. Khung làm việc vẫn là "dòng chảy một cột" (job stream).
+ *
+ * Tên token GIỮ NGUYÊN từ các giai đoạn trước (ink / panel / line / mist /
+ * brand…) để toàn bộ component đã dùng tự ăn theo tông mới — chỉ giá trị
+ * thay đổi. `ink` giờ là nền kem sáng (canvas), `mist` là chữ nâu-đen ấm.
+ * Nhãn metadata nhỏ (mã SP, kích thước, chi phí…) vẫn dùng `.spec-label`
+ * mono; phím tắt hiển thị dạng phím vật lý qua `.keycap` (nay là phím
+ * trắng trên nền kem). Đổi tông sau này chỉ sửa đúng file này.
  */
 @theme {
   --font-sans: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-display: "Baloo 2", "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  /* Nền & bề mặt */
-  --color-ink: #101214;        /* nền chính của app */
-  --color-ink-deep: #0a0b0d;   /* nền sâu (màn khóa, vùng chìm) */
-  --color-panel: #17191c;      /* bề mặt thẻ/panel chính */
-  --color-panel-2: #1f2226;    /* bề mặt nâng (hover, popover) */
-  --color-panel-3: #26292f;    /* bề mặt nâng cao nhất / ô nhập */
+  /* Nền & bề mặt — thang kem ấm sáng */
+  --color-ink: #fff6e9;        /* canvas chính của app (kem ấm) */
+  --color-ink-deep: #fdf1dc;   /* nền sâu hơn 1 bậc (màn khóa, lót ảnh, vùng chìm) */
+  --color-panel: #fffdf8;      /* bề mặt thẻ chính (trắng kem) */
+  --color-panel-2: #fff3dc;    /* bề mặt nâng (hover, dải phụ) */
+  --color-panel-3: #fbefd2;    /* bề mặt nâng cao nhất / ô nhập / keycap / tab */
 
-  /* Viền mềm */
-  --color-line: #2a2d33;
-  --color-line-strong: #3b3e45;
+  /* Viền — nâu ấm alpha thấp, rất nhẹ (bóng mềm gánh cấu trúc chính) */
+  --color-line: rgb(43 33 24 / 0.09);
+  --color-line-strong: rgb(43 33 24 / 0.17);
 
-  /* Thương hiệu Elmich */
+  /* Thương hiệu Elmich — accent chính */
   --color-brand: #1877f2;
   --color-brand-strong: #0f66dc;
   --color-brand-deep: #0b4fa8;
-  --color-brand-soft: #1877f21f;
+  --color-brand-soft: rgb(24 119 242 / 0.1);
 
-  /* Chữ */
-  --color-mist: #edf1f7;       /* chữ chính */
-  --color-mist-2: #a9b0bc;     /* chữ phụ */
-  --color-mist-3: #6e757f;     /* chữ mờ / gợi ý */
+  /* Accent phụ vui nhộn + màu kẹo theo nhóm công cụ (dùng tiết chế) */
+  --color-banana: #ffc531;
+  --color-banana-soft: #fff0c2;
+  --color-mint: #2fbf8f;
+  --color-mint-soft: #dff7ec;
+  --color-blush: #ff8fab;
+  --color-blush-soft: #ffe4ec;
+  --color-sky: #4fb3f5;
+  --color-sky-soft: #e1f1fe;
+  --color-grape: #9b8cf2;
+  --color-grape-soft: #ece9fe;
 
-  /* Thang bo góc riêng của hệ mới */
-  --radius-card: 20px;
-  --radius-tile: 16px;
+  /* Chữ — nâu ấm */
+  --color-mist: #2b2118;       /* chữ chính (nâu-đen ấm) */
+  --color-mist-2: #7a6753;     /* chữ phụ (nâu xám) */
+  --color-mist-3: #9a7f63;     /* chữ mờ / gợi ý / nhãn spec */
 
-  /* Bóng đổ */
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.35), 0 10px 30px -14px rgb(0 0 0 / 0.55);
-  --shadow-pop: 0 16px 48px -12px rgb(0 0 0 / 0.65);
-  --shadow-brand: 0 10px 26px -10px rgb(24 119 242 / 0.55);
+  /* Thang bo góc — bo LỚN theo phương án B */
+  --radius-card: 24px;
+  --radius-tile: 18px;
+
+  /* Bóng đổ — MỀM ẤM (nâu vàng nhẹ, không đen gắt) */
+  --shadow-card: 0 10px 30px -12px rgb(180 120 40 / 0.18);
+  --shadow-pop: 0 24px 60px -16px rgb(146 100 30 / 0.3);
+  --shadow-brand: 0 12px 28px -10px rgb(24 119 242 / 0.45);
 
   /* Animation nhẹ */
   --animate-shimmer: shimmer 1.6s linear infinite;
@@ -63,9 +84,57 @@
   100% { transform: translateX(320%); }
 }
 
-/* Gradient thương hiệu dùng cho nút chính / ô logo */
+/* Gradient thương hiệu — dùng cho nút chính / điểm nhấn thương hiệu. */
 @utility bg-brand-gradient {
   background-image: linear-gradient(135deg, #2b8af7 0%, #1877f2 55%, #0f66dc 100%);
+}
+
+/*
+ * .spec-label — nhãn dữ liệu nhỏ: mono, viết hoa, cỡ nhỏ, tracking rộng.
+ * Dùng cho metadata: mã mục, phiên bản, model, thời gian, chi phí, tiêu
+ * đề nhóm… Nay theo tông nâu ấm của phương án B.
+ */
+.spec-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-mist-3);
+  line-height: 1.4;
+}
+
+/* Biến thể màu cho nhãn spec khi cần nhấn (trạng thái chọn / đã duyệt) */
+.spec-label.is-brand {
+  color: var(--color-brand);
+}
+
+.spec-label.is-amber {
+  color: #d97706;
+}
+
+/*
+ * .keycap — phím tắt hiển thị như phím vật lý (Raycast): nay là phím
+ * TRẮNG trên nền kem, viền nâu nhạt + viền đáy dày hơn + bóng nhẹ.
+ */
+.keycap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  padding: 2px 5px;
+  background: #ffffff;
+  border: 1px solid rgb(43 33 24 / 0.14);
+  border-bottom-width: 2px;
+  border-bottom-color: rgb(43 33 24 / 0.22);
+  border-radius: 6px;
+  box-shadow: 0 1px 2px rgb(180 120 40 / 0.12);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--color-mist-2);
+  user-select: none;
 }
 
 body {
@@ -77,13 +146,13 @@ body {
 }
 
 ::selection {
-  background: rgb(24 119 242 / 0.4);
+  background: rgb(24 119 242 / 0.25);
 }
 
 /* Scrollbar mảnh toàn app (bổ sung cho .custom-scrollbar sẵn có) */
 html {
   scrollbar-width: thin;
-  scrollbar-color: var(--color-line) transparent;
+  scrollbar-color: rgb(146 124 102 / 0.45) transparent;
 }
 
 /* Safe area support for iOS notched screens and Android gesture bars */

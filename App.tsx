@@ -37,7 +37,8 @@ import {
   QrCode,
   AlertCircle, Languages,
   BookOpen,
-  Plus
+  Plus,
+  Search
 } from 'lucide-react';
 import { AppState, GenerationSettings, GeneratedImage, AspectRatio, ImageSize, ImageModelTier, AISuggestions, ConceptSuggestion, VisualStyle, ColorChangeEntry, CameraSettings, PackagingFaces, PropConfig, ChatMessage, SuccessfulPrompt } from './types';
 import { BarcodeGenerator } from './src/components/BarcodeGenerator';
@@ -57,6 +58,7 @@ import { HandbookModal } from './src/components/common/HandbookModal';
 import { ProviderSettingsButton } from './src/components/common/ProviderSettings';
 import { LockScreen } from './src/components/common/LockScreen';
 import { LoadingModal } from './src/components/common/LoadingModal';
+import { CommandPalette } from './src/components/common/CommandPalette';
 import { GalleryRail } from './src/components/common/GalleryRail';
 import { FileDropzone } from './src/components/common/FileDropzone';
 import { ModelSelection } from './src/components/common/ModelSelection';
@@ -340,6 +342,19 @@ const App: React.FC = () => {
   
   const [viewMode, setViewMode] = useState<'studio' | 'chat' | 'history'>('studio');
   const [isHandbookOpen, setIsHandbookOpen] = useState(false);
+  const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
+
+  // Bảng lệnh toàn cục: Cmd+K (macOS) / Ctrl+K (Windows) mở/đóng CommandPalette.
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (!isLocked) setIsCommandPaletteOpen((open) => !open);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isLocked]);
   
   const [chatSessions, setChatSessions] = useState<import('./types').ChatSession[]>([]);
   const [isChatLoaded, setIsChatLoaded] = useState(false);
@@ -1970,16 +1985,37 @@ const App: React.FC = () => {
   const showResultSection = isSpecialFullFeedStyle || !!activeImage;
 
   return (
-    <div className="min-h-screen bg-[#18191A] text-white font-sans flex flex-col relative animate-fade-in">
+    <div className="min-h-screen bg-ink text-mist font-sans flex flex-col relative animate-fade-in">
       {/* Nút Handbook nổi nhỏ gọn — thay cho Header đã ẩn, không chiếm chỗ
           như 1 thanh header đầy đủ. */}
       <button
         onClick={() => setIsHandbookOpen(true)}
-        className="fixed top-3 right-3 z-40 w-10 h-10 rounded-full bg-[#242526] border border-[#3E4042] text-[#1877F2] hover:bg-[#3A3B3C] flex items-center justify-center shadow-lg transition-colors"
+        className="fixed top-3 right-3 z-40 w-10 h-10 rounded-full bg-panel border border-line text-brand hover:bg-panel-2 flex items-center justify-center shadow-card transition-colors"
         title="Xem Handbook & Hướng dẫn kỹ thuật"
       >
         <BookOpen size={18} />
       </button>
+
+      {/* Nút mở bảng lệnh Cmd+K — nổi cạnh nút Handbook (Header đang ẩn).
+          Keycap ⌘K hiển thị dạng phím vật lý trắng trên nền kem. */}
+      <button
+        onClick={() => setIsCommandPaletteOpen(true)}
+        className="fixed top-3 right-16 z-40 h-10 pl-3 pr-2 rounded-full bg-panel border border-line text-mist-2 hover:text-mist hover:border-line-strong shadow-card flex items-center gap-2 transition-colors"
+        title="Tìm công cụ, lệnh… (Cmd+K)"
+      >
+        <Search size={16} />
+        <span className="keycap">⌘K</span>
+      </button>
+
+      <CommandPalette
+        isOpen={isCommandPaletteOpen}
+        onClose={() => setIsCommandPaletteOpen(false)}
+        tools={APP_TOOLS}
+        onSelectTool={(id) => { setViewMode('studio'); handleSelectTool(id); }}
+        onSelectChat={() => setViewMode('chat')}
+        onSelectHistory={() => setViewMode('history')}
+        onSelectHome={() => { setViewMode('studio'); setCurrentStep(1); }}
+      />
 
       <ProviderSettingsButton />
 
@@ -2004,7 +2040,7 @@ const App: React.FC = () => {
       
 
       {viewMode === 'studio' ? (
-      <main className="flex-1 flex flex-col max-w-[1920px] mx-auto w-full relative xl:h-screen bg-[#18191A] xl:bg-[#242526] xl:py-0">
+      <main className="flex-1 flex flex-col max-w-[1920px] mx-auto w-full relative xl:h-screen bg-ink xl:bg-panel-2 xl:py-0">
         {currentStep === 1 ? (
           <AppHomeScreen
             tools={APP_TOOLS}
@@ -2048,7 +2084,7 @@ const App: React.FC = () => {
 
         {/* Center Feed Layout */}
         {showResultSection && (
-        <section className={`flex-1 w-full mx-auto px-0 sm:px-4 flex flex-col gap-4 pb-20 mt-4 xl:mt-0 xl:h-full xl:overflow-y-auto custom-scrollbar xl:pt-4 bg-[#18191A] xl:bg-transparent ${settings.visualStyle === 'PACKAGING_CHECK' ? 'max-w-[1400px]' : 'max-w-[1000px]'}`}>
+        <section className={`flex-1 w-full mx-auto px-0 sm:px-4 flex flex-col gap-4 pb-20 mt-4 xl:mt-0 xl:h-full xl:overflow-y-auto custom-scrollbar xl:pt-4 bg-ink xl:bg-transparent ${settings.visualStyle === 'PACKAGING_CHECK' ? 'max-w-[1400px]' : 'max-w-[1000px]'}`}>
 
           {settings.visualStyle === 'BARCODE_QR_GENERATOR' ? (
             <BarcodeGenerator />
