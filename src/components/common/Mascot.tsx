@@ -1,4 +1,5 @@
 import React from 'react';
+import { MASCOT_IMAGES } from './mascotImages';
 
 /**
  * Mascot — "khỉ thợ" Elmich, linh hồn hoạt hình của app (giai đoạn 2a).
@@ -39,7 +40,7 @@ export const Mascot: React.FC<MascotProps> = ({
       style={{ width: size, height: size, backgroundColor: '#FFF6E9' }}
     >
       <img
-        src={`/mascot/monkey-${pose}.png`}
+        src={MASCOT_IMAGES[pose]}
         alt="Khỉ thợ Elmich"
         className="w-full h-full object-cover"
         draggable={false}
