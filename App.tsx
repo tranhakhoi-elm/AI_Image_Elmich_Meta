@@ -2011,6 +2011,18 @@ const App: React.FC = () => {
             onSelectTool={handleSelectTool}
             onSelectChat={() => setViewMode('chat')}
             onSelectHistory={() => setViewMode('history')}
+            recentJobs={[...gallery]
+              .sort((a, b) => b.timestamp - a.timestamp)
+              .slice(0, 4)
+              .map((g) => ({
+                id: g.id,
+                imageUrl: g.url,
+                productName: g.settings?.productName || 'Sản phẩm',
+                toolTitle:
+                  APP_TOOLS.find((t) => t.id === g.settings?.visualStyle)?.title ||
+                  'Ảnh đã tạo',
+                timestamp: g.timestamp,
+              }))}
           />
         ) : (
         <>
