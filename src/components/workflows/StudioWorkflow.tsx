@@ -1,10 +1,10 @@
 import React, { useRef } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { Loader2, Wand2, Check, Sparkles, Plus, Trash2, ArrowLeft, ArrowRight, RotateCcw } from 'lucide-react';
+import { Camera, Loader2, Wand2, Check, Sparkles, Plus, Trash2, ArrowLeft, ArrowRight, RotateCcw } from 'lucide-react';
 import { AISuggestions, ConceptSuggestion, GenerationSettings, EmptySpacePosition } from '../../../types';
 import { analyzeProductMaterials } from '../../../services/geminiService';
 import { FileDropzone } from '../common/FileDropzone';
-import { StepIndicator } from '../common/StepIndicator';
+import { JobShell, JobSettingChip } from '../stream/JobShell';
+import { StreamSection } from '../stream/StreamSection';
 
 const EMPTY_SPACE_OPTIONS: { id: EmptySpacePosition; label: string }[] = [
   { id: 'TOP', label: 'Ở trên' },
@@ -37,7 +37,14 @@ interface StudioWorkflowProps {
   renderCameraSettings: (onBack: () => void) => React.ReactNode;
 }
 
-/** Workflow 8 — Chụp ảnh trong Studio (STUDIO) tối ưu 3 bước với 1 lần suy luận toàn diện */
+/**
+ * Workflow 8 — Chụp ảnh trong Studio (STUDIO) tối ưu 3 bước với 1 lần suy luận toàn diện.
+ * Đã bọc sang khung dòng chảy JobShell như WhiteBgRetouchWorkflow: 3 bước thành
+ * 3 StreamSection (bước xong thu gọn + nút Sửa quay lại đúng bước đó), bỏ
+ * StepIndicator cũ. FixBar = null vì bước cuối không có ô nhập tự do gắn với
+ * nút tạo ảnh — nút tạo nằm trong renderCameraSettings do App truyền vào.
+ * Toàn bộ state/handler giữ nguyên, chỉ đổi khung trình bày + tông sáng B.
+ */
 export const StudioWorkflow: React.FC<StudioWorkflowProps> = ({
   settings,
   setSettings,
@@ -75,38 +82,56 @@ export const StudioWorkflow: React.FC<StudioWorkflowProps> = ({
     }
   };
 
-  return (
-    <div className="space-y-6">
-      <StepIndicator current={studioStep} total={3} labels={['Dữ liệu', 'Phong cách Studio & Đạo cụ', 'Cấu hình & Tạo ảnh']} />
+  const step1Summary = [
+    settings.productName || 'Sản phẩm',
+    settings.productImages.length > 0 ? `${settings.productImages.length} ảnh sản phẩm` : 'Chưa có ảnh sản phẩm',
+  ].join(' · ');
 
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={studioStep}
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: -20 }}
-          transition={{ duration: 0.2 }}
-          className="space-y-6"
-        >
+  const step2Summary = [
+    settings.conceptTitle || 'Concept Studio',
+    `${settings.props.length} đạo cụ`,
+  ].join(' · ');
+
+  return (
+    <JobShell
+      toolTitle="Ảnh studio nền trơn"
+      toolIcon={<Camera size={20} />}
+      productName={settings.productName}
+      onProductNameChange={(name) => setSettings({ ...settings, productName: name })}
+      settingsSummary={
+        <>
+          <JobSettingChip label="Model" value={settings.imageModel} />
+          <JobSettingChip label="Tỉ lệ" value={settings.aspectRatio} />
+          <JobSettingChip label="Chất lượng" value={settings.imageSize} />
+        </>
+      }
+      fixBar={null}
+    >
           {/* BƯỚC 1: DỮ LIỆU SẢN PHẨM */}
-          {studioStep === 1 && (
+          <StreamSection
+            index={1}
+            title="Dữ liệu"
+            status={studioStep === 1 ? 'active' : studioStep > 1 ? 'done' : 'todo'}
+            summary={step1Summary}
+            onEdit={() => setStudioStep(1)}
+          >
             <div className="space-y-4">
               <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-[9px] font-bold text-white uppercase mb-2">Thông tin sản phẩm</label>
+                    <label className="block text-[9px] font-bold text-mist uppercase mb-2">Thông tin sản phẩm</label>
                     <div className="grid grid-cols-3 gap-2">
                       <input
                         type="text"
                         placeholder="Tên sản phẩm..."
-                        className="col-span-2 bg-[#242526] border border-[#3E4042] rounded-xl px-4 py-3 text-sm text-white outline-none focus:border-[#1877F2] transition-colors"
+                        className="col-span-2 bg-panel-2 border border-line rounded-xl px-4 py-3 text-sm text-mist outline-none focus:border-brand transition-colors"
                         value={settings.productName}
                         onChange={e => setSettings({ ...settings, productName: e.target.value })}
                       />
                       <input
                         type="text"
                         placeholder="Mã sản phẩm..."
-                        className="bg-[#242526] border border-[#3E4042] rounded-xl px-4 py-3 text-sm text-white outline-none focus:border-[#1877F2] transition-colors"
+                        className="bg-panel-2 border border-line rounded-xl px-4 py-3 text-sm text-mist outline-none focus:border-brand transition-colors"
                         value={settings.productCode || ''}
                         onChange={e => setSettings({ ...settings, productCode: e.target.value })}
                       />
@@ -117,7 +142,7 @@ export const StudioWorkflow: React.FC<StudioWorkflowProps> = ({
                           key={f}
                           type="number"
                           placeholder={f === 'length' ? 'Dài (mm)' : f === 'width' ? 'Rộng (mm)' : 'Cao (mm)'}
-                          className="bg-[#242526] border border-[#3E4042] rounded-lg p-2 text-xs text-white outline-none focus:border-[#1877F2]"
+                          className="bg-panel-2 border border-line rounded-lg p-2 text-xs text-mist outline-none focus:border-brand"
                           value={(settings.dimensions as any)[f]}
                           onChange={e => setSettings({ ...settings, dimensions: { ...settings.dimensions, [f]: e.target.value } })}
                         />
@@ -126,11 +151,11 @@ export const StudioWorkflow: React.FC<StudioWorkflowProps> = ({
                   </div>
 
                   <div>
-                    <label className="block text-[9px] font-bold text-white uppercase mb-2">Mô tả đặc tính vật liệu (Quan trọng để khử CGI)</label>
+                    <label className="block text-[9px] font-bold text-mist uppercase mb-2">Mô tả đặc tính vật liệu (Quan trọng để khử CGI)</label>
                     <textarea
                       rows={3}
                       placeholder="Ví dụ: Inox xước hairline mờ, tay cầm nhựa nhám, nắp kính cường lực..."
-                      className="w-full bg-[#242526] border border-[#3E4042] rounded-xl px-4 py-3 text-xs text-white outline-none focus:border-[#1877F2] resize-none transition-all placeholder:text-gray-500"
+                      className="w-full bg-panel-2 border border-line rounded-xl px-4 py-3 text-xs text-mist outline-none focus:border-brand resize-none transition-all placeholder:text-mist-3"
                       value={settings.whiteBGMaterialsDescription || ''}
                       onChange={e => setSettings({ ...settings, whiteBGMaterialsDescription: e.target.value })}
                     />
@@ -157,7 +182,7 @@ export const StudioWorkflow: React.FC<StudioWorkflowProps> = ({
                         setIsAnalyzingMaterial(false);
                       }
                     }}
-                    className="w-full py-2 bg-[#2A2B2C] border border-[#1877F2]/30 text-[#1877F2] font-bold rounded-xl text-xs hover:bg-[#1877F2]/10 transition-all flex items-center justify-center gap-2"
+                    className="w-full py-2 bg-panel-2 border border-brand/30 text-brand font-bold rounded-xl text-xs hover:bg-brand/10 transition-all flex items-center justify-center gap-2"
                   >
                     {isAnalyzingMaterial ? <Loader2 size={14} className="animate-spin" /> : <Wand2 size={14} />}
                     {isAnalyzingMaterial ? 'Đang phân tích chất liệu...' : '✨ Tự động nhận diện chất liệu bằng AI'}
@@ -166,10 +191,10 @@ export const StudioWorkflow: React.FC<StudioWorkflowProps> = ({
 
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-[9px] font-bold text-white uppercase mb-2">Ảnh sản phẩm (Nền trắng hoặc ảnh chụp điện thoại)</label>
+                    <label className="block text-[9px] font-bold text-mist uppercase mb-2">Ảnh sản phẩm (Nền trắng hoặc ảnh chụp điện thoại)</label>
                     <div className="grid grid-cols-5 gap-2">
                       {settings.productImages.map((img, i) => (
-                        <div key={i} className="aspect-square bg-[#242526] border border-[#3E4042] rounded-lg overflow-hidden relative group">
+                        <div key={i} className="aspect-square bg-panel-2 border border-line rounded-lg overflow-hidden relative group">
                           <img src={img} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                           <button
                             type="button"
@@ -181,7 +206,7 @@ export const StudioWorkflow: React.FC<StudioWorkflowProps> = ({
                         </div>
                       ))}
                       {settings.productImages.length < 5 && (
-                        <FileDropzone onFilesDrop={(f) => onImageUpload(f, 'product')} onClick={() => productFilesRef.current?.click()} className="aspect-square border-2 border-dashed border-[#3E4042] rounded-lg text-white flex items-center justify-center hover:border-[#1877F2] transition-all">
+                        <FileDropzone onFilesDrop={(f) => onImageUpload(f, 'product')} onClick={() => productFilesRef.current?.click()} className="aspect-square border-2 border-dashed border-line rounded-lg text-mist flex items-center justify-center hover:border-brand transition-all">
                           +
                         </FileDropzone>
                       )}
@@ -194,23 +219,29 @@ export const StudioWorkflow: React.FC<StudioWorkflowProps> = ({
               <button
                 type="button"
                 onClick={handleStudioAnalysis}
-                className="w-full py-4 bg-[#1877F2] text-white font-bold rounded-xl uppercase text-xs shadow-lg hover:brightness-110 transition-all flex items-center justify-center gap-2"
+                className="w-full py-4 rounded-full bg-brand-gradient text-white font-display font-bold shadow-brand uppercase text-xs hover:brightness-110 transition-all flex items-center justify-center gap-2"
               >
                 <Sparkles size={16} /> Phân tích & Đề xuất Studio Concept Toàn diện
               </button>
             </div>
-          )}
+          </StreamSection>
 
           {/* BƯỚC 2: PHONG CÁCH STUDIO & ĐẠO CỤ (GỘP SUY LUẬN & CHỈNH SỬA TRỰC TIẾP) */}
-          {studioStep === 2 && (
+          <StreamSection
+            index={2}
+            title="Phong cách Studio & Đạo cụ"
+            status={studioStep === 2 ? 'active' : studioStep > 2 ? 'done' : 'todo'}
+            summary={studioStep > 2 ? step2Summary : studioStep < 2 ? 'Hoàn thành dữ liệu sản phẩm để mở mục này' : undefined}
+            onEdit={() => setStudioStep(2)}
+          >
             <div className="space-y-6">
               {/* 1. LỰA CHỌN CONCEPT STUDIO */}
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <label className="text-[10px] font-bold text-white uppercase tracking-wider flex items-center gap-2">
-                    <Sparkles size={14} className="text-[#1877F2]" /> 1. Lựa chọn Concept Studio ({suggestions.concepts.length} gợi ý)
+                  <label className="text-[10px] font-bold text-mist uppercase tracking-wider flex items-center gap-2">
+                    <Sparkles size={14} className="text-brand" /> 1. Lựa chọn Concept Studio ({suggestions.concepts.length} gợi ý)
                   </label>
-                  <span className="text-[10px] text-gray-400">Tone-sur-tone liền mạch, bục đỡ & ánh sáng 3-point</span>
+                  <span className="text-[10px] text-mist-3">Tone-sur-tone liền mạch, bục đỡ & ánh sáng 3-point</span>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 max-h-72 overflow-y-auto custom-scrollbar pr-1">
@@ -224,31 +255,31 @@ export const StudioWorkflow: React.FC<StudioWorkflowProps> = ({
                         onClick={() => handleSelectStudioConcept(c)}
                         className={`text-left p-3.5 rounded-xl border transition-all relative flex flex-col justify-between ${
                           isSelected
-                            ? 'bg-[#1877F2]/15 border-[#1877F2] text-white shadow-[0_0_15px_rgba(24,119,242,0.25)] ring-1 ring-[#1877F2]'
-                            : 'bg-[#242526] border-[#3E4042] text-white hover:bg-[#3A3B3C] hover:border-gray-500'
+                            ? 'bg-brand/15 border-brand text-mist shadow-brand ring-1 ring-brand'
+                            : 'bg-panel border-line text-mist hover:bg-panel-3 hover:border-line-strong'
                         }`}
                       >
                         <div>
                           <div className="flex items-center justify-between gap-2 mb-1.5">
-                            <span className="font-bold text-xs text-white flex items-center gap-1.5">
-                              {isSelected && <span className="w-2 h-2 rounded-full bg-[#1877F2] animate-pulse" />}
+                            <span className="font-bold text-xs text-mist flex items-center gap-1.5">
+                              {isSelected && <span className="w-2 h-2 rounded-full bg-brand animate-pulse" />}
                               {c.title || `Concept ${idx + 1}`}
                             </span>
                             {isSelected && (
-                              <span className="px-1.5 py-0.5 rounded text-[8px] font-bold bg-[#1877F2] text-white uppercase">
+                              <span className="px-1.5 py-0.5 rounded text-[8px] font-bold bg-brand text-white uppercase">
                                 Đang chọn
                               </span>
                             )}
                           </div>
-                          <p className="text-[10px] text-gray-300 line-clamp-2 leading-relaxed opacity-90">
+                          <p className="text-[10px] text-mist-2 line-clamp-2 leading-relaxed opacity-90">
                             {c.prompt}
                           </p>
                         </div>
 
                         {propCount > 0 && (
-                          <div className="mt-2.5 pt-2 border-t border-white/10 flex items-center justify-between text-[9px] text-[#1877F2] font-semibold">
+                          <div className="mt-2.5 pt-2 border-t border-line flex items-center justify-between text-[9px] text-brand font-semibold">
                             <span>✨ Bục & {propCount} đạo cụ</span>
-                            <span className="text-gray-400 font-normal">Nhấn để xem</span>
+                            <span className="text-mist-3 font-normal">Nhấn để xem</span>
                           </div>
                         )}
                       </button>
@@ -258,30 +289,30 @@ export const StudioWorkflow: React.FC<StudioWorkflowProps> = ({
               </div>
 
               {/* 2. KHUNG TINH CHỈNH CHI TIẾT STUDIO */}
-              <div className="bg-[#242526] p-4 rounded-2xl border border-[#3E4042] space-y-5">
+              <div className="bg-panel p-4 rounded-[24px] border border-line shadow-card space-y-5">
                 <div className="grid grid-cols-1 xl:grid-cols-2 gap-5 items-start">
                   {/* Cột trái: Mô tả Studio & Vị trí đặt */}
                   <div className="space-y-4">
                     <div>
                       <div className="flex items-center justify-between mb-1.5">
-                        <label className="text-[10px] font-bold text-white uppercase">2. Bố cục Studio, Nền giấy & Ánh sáng</label>
-                        <span className="text-[9px] text-gray-400">Có thể chỉnh sửa chi tiết</span>
+                        <label className="text-[10px] font-bold text-mist uppercase">2. Bố cục Studio, Nền giấy & Ánh sáng</label>
+                        <span className="text-[9px] text-mist-3">Có thể chỉnh sửa chi tiết</span>
                       </div>
                       <textarea
                         rows={4}
                         placeholder="Mô tả bố cục studio, nền giấy tone-sur-tone, hệ thống ánh sáng..."
-                        className="w-full bg-[#18191A] border border-[#3E4042] rounded-xl px-3.5 py-2.5 text-xs text-white outline-none focus:border-[#1877F2] resize-none custom-scrollbar leading-relaxed"
+                        className="w-full bg-panel-2 border border-line rounded-xl px-3.5 py-2.5 text-xs text-mist outline-none focus:border-brand resize-none custom-scrollbar leading-relaxed"
                         value={settings.concept}
                         onChange={e => setSettings({ ...settings, concept: e.target.value })}
                       />
                     </div>
 
                     <div>
-                      <label className="block text-[10px] font-bold text-white uppercase mb-1.5">3. Vị trí & Góc chụp sản phẩm</label>
+                      <label className="block text-[10px] font-bold text-mist uppercase mb-1.5">3. Vị trí & Góc chụp sản phẩm</label>
                       <input
                         type="text"
                         placeholder="Ví dụ: Đặt chính giữa bục studio, góc chụp ngang tầm mắt 0-15 độ, ánh sáng viền sắc nét..."
-                        className="w-full bg-[#18191A] border border-[#3E4042] rounded-xl px-3.5 py-2.5 text-xs text-white outline-none focus:border-[#1877F2]"
+                        className="w-full bg-panel-2 border border-line rounded-xl px-3.5 py-2.5 text-xs text-mist outline-none focus:border-brand"
                         value={settings.placement}
                         onChange={e => setSettings({ ...settings, placement: e.target.value })}
                       />
@@ -292,18 +323,18 @@ export const StudioWorkflow: React.FC<StudioWorkflowProps> = ({
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
                       <div>
-                        <label className="text-[10px] font-bold text-white uppercase block">
+                        <label className="text-[10px] font-bold text-mist uppercase block">
                           4. Bục đỡ & Đạo cụ Studio tối giản
                         </label>
-                        <span className="text-[9px] text-gray-400">
-                          Đã chọn <strong className="text-[#1877F2]">{settings.props.length}</strong> món
+                        <span className="text-[9px] text-mist-3">
+                          Đã chọn <strong className="text-brand">{settings.props.length}</strong> món
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
                           onClick={handleAutoSelectProps}
-                          className="px-2 py-1 bg-[#3A3B3C] hover:bg-[#4E4F50] text-white rounded text-[9px] font-semibold transition-all flex items-center gap-1"
+                          className="px-2 py-1 bg-panel-3 hover:bg-panel-2 text-mist rounded text-[9px] font-semibold transition-all flex items-center gap-1"
                           title="Tự động chọn 3 đạo cụ tiêu biểu nhất"
                         >
                           <Check size={11} /> Chọn 3 món
@@ -311,7 +342,7 @@ export const StudioWorkflow: React.FC<StudioWorkflowProps> = ({
                         <button
                           type="button"
                           onClick={handleClearAllProps}
-                          className="px-2 py-1 bg-[#3A3B3C] hover:bg-red-500/20 text-gray-300 hover:text-red-400 rounded text-[9px] font-semibold transition-all flex items-center gap-1"
+                          className="px-2 py-1 bg-panel-3 hover:bg-red-500/20 text-mist-2 hover:text-red-400 rounded text-[9px] font-semibold transition-all flex items-center gap-1"
                           title="Bỏ chọn tất cả"
                         >
                           <Trash2 size={11} /> Bỏ chọn
@@ -319,7 +350,7 @@ export const StudioWorkflow: React.FC<StudioWorkflowProps> = ({
                         <button
                           type="button"
                           onClick={handleMoreStudioPropSuggestion}
-                          className="px-2 py-1 bg-[#1877F2]/20 hover:bg-[#1877F2]/30 text-[#1877F2] rounded text-[9px] font-semibold transition-all flex items-center gap-1"
+                          className="px-2 py-1 bg-brand/20 hover:bg-brand/30 text-brand rounded text-[9px] font-semibold transition-all flex items-center gap-1"
                           title="Tìm thêm đạo cụ studio mới từ AI"
                         >
                           <Wand2 size={11} /> Thêm gợi ý
@@ -328,9 +359,9 @@ export const StudioWorkflow: React.FC<StudioWorkflowProps> = ({
                     </div>
 
                     {/* Chips đạo cụ */}
-                    <div className="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto custom-scrollbar p-2 bg-[#18191A] rounded-xl border border-[#3E4042]">
+                    <div className="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto custom-scrollbar p-2 bg-panel-2 rounded-xl border border-line">
                       {suggestions.props.length === 0 ? (
-                        <div className="text-[10px] text-gray-400 py-3 text-center w-full italic">
+                        <div className="text-[10px] text-mist-3 py-3 text-center w-full italic">
                           Chưa có gợi ý đạo cụ. Vui lòng chọn một concept phía trên.
                         </div>
                       ) : (
@@ -343,8 +374,8 @@ export const StudioWorkflow: React.FC<StudioWorkflowProps> = ({
                               onClick={() => toggleProp(p)}
                               className={`px-2.5 py-1.5 rounded-lg border text-[10px] font-medium transition-all flex items-center gap-1.5 text-left ${
                                 isSelected
-                                  ? 'bg-[#1877F2] text-white border-[#1877F2] shadow-sm'
-                                  : 'bg-[#242526] text-gray-300 border-[#3E4042] hover:border-gray-400 hover:text-white'
+                                  ? 'bg-brand text-white border-brand shadow-sm'
+                                  : 'bg-panel text-mist-2 border-line hover:border-line-strong hover:text-mist'
                               }`}
                             >
                               {isSelected ? <Check size={11} strokeWidth={3} /> : <Plus size={11} className="opacity-50" />}
@@ -360,7 +391,7 @@ export const StudioWorkflow: React.FC<StudioWorkflowProps> = ({
                       <input
                         type="text"
                         placeholder="Tự nhập thêm bục / đạo cụ studio..."
-                        className="flex-1 bg-[#18191A] border border-[#3E4042] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#1877F2]"
+                        className="flex-1 bg-panel-2 border border-line rounded-xl px-3 py-2 text-xs text-mist outline-none focus:border-brand"
                         value={customProp}
                         onChange={e => setCustomProp(e.target.value)}
                         onKeyDown={e => e.key === 'Enter' && addCustomPropToList()}
@@ -368,7 +399,7 @@ export const StudioWorkflow: React.FC<StudioWorkflowProps> = ({
                       <button
                         type="button"
                         onClick={addCustomPropToList}
-                        className="px-4 bg-[#3A3B3C] hover:bg-[#1877F2] text-white font-bold rounded-xl text-xs transition-all flex items-center gap-1"
+                        className="px-4 bg-panel-3 hover:bg-brand text-white font-bold rounded-xl text-xs transition-all flex items-center gap-1"
                       >
                         <Plus size={14} /> Thêm
                       </button>
@@ -382,54 +413,60 @@ export const StudioWorkflow: React.FC<StudioWorkflowProps> = ({
                 <button
                   type="button"
                   onClick={() => setStudioStep(1)}
-                  className="flex-1 py-4 border border-[#3E4042] text-white rounded-xl uppercase text-xs font-bold hover:bg-[#242526] flex items-center justify-center gap-2"
+                  className="flex-1 py-4 rounded-full border border-line bg-panel text-mist hover:bg-panel-2 uppercase text-xs font-bold transition-all flex items-center justify-center gap-2"
                 >
                   <ArrowLeft size={14} /> Quay lại Bước 1
                 </button>
                 <button
                   type="button"
                   onClick={() => setStudioStep(3)}
-                  className="flex-[2] py-4 bg-[#1877F2] text-white font-bold rounded-xl uppercase text-xs shadow-lg hover:brightness-110 transition-all flex items-center justify-center gap-2"
+                  className="flex-[2] py-4 rounded-full bg-brand-gradient text-white font-display font-bold shadow-brand uppercase text-xs hover:brightness-110 transition-all flex items-center justify-center gap-2"
                 >
                   Tiếp tục: Cấu hình ảnh & Vị trí để trống <ArrowRight size={14} />
                 </button>
               </div>
             </div>
-          )}
+          </StreamSection>
 
           {/* BƯỚC 3: CẤU HÌNH ẢNH & VỊ TRÍ ĐỂ TRỐNG & TẠO ẢNH */}
-          {studioStep === 3 && (
+          <StreamSection
+            index={3}
+            title="Cấu hình & Tạo ảnh"
+            status={studioStep === 3 ? 'active' : studioStep > 3 ? 'done' : 'todo'}
+            summary={studioStep < 3 ? 'Hoàn thành phong cách & đạo cụ để mở mục này' : undefined}
+            onEdit={() => setStudioStep(3)}
+          >
             <div className="space-y-5">
               {/* Tóm tắt concept studio đã chọn */}
-              <div className="bg-[#242526] rounded-xl p-4 border border-[#3E4042] flex items-center justify-between">
+              <div className="bg-panel rounded-[24px] shadow-card p-4 border border-line flex items-center justify-between">
                 <div>
-                  <div className="text-[9px] font-bold text-[#1877F2] uppercase mb-0.5">Concept Studio đã chọn:</div>
-                  <h4 className="text-white font-bold text-sm">
+                  <div className="text-[9px] font-bold text-brand uppercase mb-0.5">Concept Studio đã chọn:</div>
+                  <h4 className="text-mist font-bold text-sm">
                     {settings.conceptTitle || 'Studio Tối giản Cao cấp'}
                   </h4>
-                  <p className="text-[10px] text-gray-300 line-clamp-1 mt-0.5">
+                  <p className="text-[10px] text-mist-2 line-clamp-1 mt-0.5">
                     {settings.concept}
                   </p>
-                  <div className="text-[9px] text-gray-400 mt-1">
-                    Đạo cụ áp dụng: <strong className="text-white">{settings.props.length} món</strong>
+                  <div className="text-[9px] text-mist-3 mt-1">
+                    Đạo cụ áp dụng: <strong className="text-mist">{settings.props.length} món</strong>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => setStudioStep(2)}
-                  className="px-3 py-1.5 border border-[#3E4042] hover:border-[#1877F2] text-xs text-gray-300 hover:text-white rounded-lg transition-all flex items-center gap-1.5 shrink-0 ml-4"
+                  className="px-3 py-1.5 rounded-full border border-line bg-panel hover:bg-panel-2 text-xs text-mist transition-all flex items-center gap-1.5 shrink-0 ml-4"
                 >
                   <RotateCcw size={12} /> Đổi concept / Sửa đạo cụ
                 </button>
               </div>
 
               {/* VỊ TRÍ ĐỂ TRỐNG CHÈN TEXT/BANNER */}
-              <div className="bg-[#242526] rounded-xl p-4 border border-[#3E4042] space-y-2.5">
+              <div className="bg-panel rounded-[24px] shadow-card p-4 border border-line space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <label className="text-[10px] font-bold text-white uppercase">
+                  <label className="text-[10px] font-bold text-mist uppercase">
                     Vị trí để trống chèn Text / Logo thương hiệu (Chọn nhiều)
                   </label>
-                  <span className="text-[9px] text-gray-400">Tối ưu bố cục trống trên nền giấy tone-sur-tone</span>
+                  <span className="text-[9px] text-mist-3">Tối ưu bố cục trống trên nền giấy tone-sur-tone</span>
                 </div>
 
                 <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
@@ -442,8 +479,8 @@ export const StudioWorkflow: React.FC<StudioWorkflowProps> = ({
                         onClick={() => toggleEmptySpace(pos.id)}
                         className={`py-2.5 px-3 rounded-lg border text-[10px] font-bold transition-all flex items-center justify-center gap-1.5 ${
                           isSelected
-                            ? 'bg-[#1877F2] text-white border-[#1877F2] shadow-sm'
-                            : 'bg-[#18191A] border-[#3E4042] text-gray-300 hover:text-white hover:border-gray-500'
+                            ? 'bg-brand text-white border-brand shadow-sm'
+                            : 'bg-panel-2 border-line text-mist-2 hover:text-mist hover:border-line-strong'
                         }`}
                       >
                         {isSelected && <Check size={12} strokeWidth={3} />}
@@ -457,9 +494,7 @@ export const StudioWorkflow: React.FC<StudioWorkflowProps> = ({
               {/* CAMERA SETTINGS, MODEL SELECTION & NÚT TẠO ẢNH */}
               {renderCameraSettings(() => setStudioStep(2))}
             </div>
-          )}
-        </motion.div>
-      </AnimatePresence>
-    </div>
+          </StreamSection>
+    </JobShell>
   );
 };

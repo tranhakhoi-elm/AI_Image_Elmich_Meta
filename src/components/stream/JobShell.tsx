@@ -111,7 +111,7 @@ export const JobShell: React.FC<JobShellProps> = ({
               type="button"
               onClick={fixBar.onPrimary}
               disabled={fixBar.primaryDisabled || fixBar.primaryLoading}
-              className="shrink-0 min-h-[46px] px-6 bg-brand-gradient text-white font-display font-bold rounded-full text-[15px] shadow-brand hover:brightness-110 active:scale-[0.98] transition-all disabled:opacity-45 disabled:pointer-events-none flex items-center gap-2 cursor-pointer"
+              className="btn-shine shrink-0 min-h-[46px] px-6 bg-brand-gradient text-white font-display font-bold rounded-full text-[15px] shadow-brand hover:brightness-110 active:scale-[0.98] transition-all disabled:opacity-45 disabled:pointer-events-none flex items-center gap-2 cursor-pointer"
             >
               {fixBar.primaryLoading && (
                 <Loader2 size={16} className="animate-spin" />

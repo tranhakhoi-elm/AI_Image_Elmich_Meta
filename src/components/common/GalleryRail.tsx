@@ -16,21 +16,21 @@ export const GalleryRail: React.FC<GalleryRailProps> = ({
   onClearGallery
 }) => {
   return (
-    <div className="w-full shrink-0 border-t border-[#3E4042] bg-[#18191A] xl:bg-[#242526] z-10 flex flex-col h-[190px] sm:h-[220px] xl:h-[250px] mb-16 md:mb-0">
+    <div className="w-full shrink-0 border-t border-line bg-ink-deep xl:bg-panel z-10 flex flex-col h-[190px] sm:h-[220px] xl:h-[250px] mb-16 md:mb-0">
       <div className="px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-2">
-          <ImageIcon size={16} className="text-[#1877F2]" />
-          <span className="font-semibold text-white text-sm sm:text-base">Ảnh đã tạo</span>
-          <span className="text-xs text-gray-400">({gallery.length})</span>
+          <ImageIcon size={16} className="text-brand" />
+          <span className="font-display font-bold text-mist text-sm sm:text-base">Ảnh đã tạo</span>
+          <span className="text-xs text-mist-3">({gallery.length})</span>
         </div>
         <div className="flex items-center gap-3">
-          <span className="text-xs text-gray-400 hidden lg:inline">
+          <span className="text-xs text-mist-3 hidden lg:inline">
             Ảnh lưu tạm trong phiên làm việc. Hãy tải ảnh về máy.
           </span>
           {gallery.length > 0 && (
             <button 
               title="Xóa toàn bộ ảnh đã tạo" 
-              className="text-red-400 hover:text-red-300 font-semibold text-xs hover:underline flex items-center gap-1 transition-colors p-1" 
+              className="text-red-500 hover:text-red-600 font-semibold text-xs hover:underline flex items-center gap-1 transition-colors p-1" 
               onClick={onClearGallery}
             >
               <Trash2 size={13} />
@@ -44,7 +44,7 @@ export const GalleryRail: React.FC<GalleryRailProps> = ({
         {gallery.map(img => (
           <div 
             key={img.id} 
-            className="relative h-full aspect-square shrink-0 bg-[#3A3B3C] rounded-xl overflow-hidden group cursor-pointer border border-[#3E4042] hover:border-[#1877F2] transition-all"
+            className="relative h-full aspect-square shrink-0 bg-panel-3 rounded-xl overflow-hidden group cursor-pointer border border-line hover:border-brand transition-all"
             onClick={() => setActiveImage(img)}
           >
             <img 
@@ -56,8 +56,8 @@ export const GalleryRail: React.FC<GalleryRailProps> = ({
               referrerPolicy="no-referrer"
             />
             {activeImage?.id === img.id && (
-              <div className="absolute inset-0 flex items-center justify-center bg-[#1877F2]/30">
-                <div className="w-8 h-8 rounded-full bg-[#1877F2] text-white flex items-center justify-center shadow-lg">
+              <div className="absolute inset-0 flex items-center justify-center bg-brand/30">
+                <div className="w-8 h-8 rounded-full bg-brand text-white flex items-center justify-center shadow-lg">
                   <Check size={18} />
                 </div>
               </div>
@@ -69,8 +69,8 @@ export const GalleryRail: React.FC<GalleryRailProps> = ({
         ))}
 
         {gallery.length === 0 && (
-          <div className="w-full flex flex-col items-center justify-center text-gray-500 text-[14px] gap-1">
-            <ImageIcon size={24} className="text-gray-600" />
+          <div className="w-full flex flex-col items-center justify-center text-mist-3 text-[14px] gap-1">
+            <ImageIcon size={24} className="text-mist-3" />
             <span>Chưa có ảnh nào được tạo trong phiên này.</span>
           </div>
         )}

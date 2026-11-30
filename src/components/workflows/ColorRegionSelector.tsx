@@ -214,7 +214,7 @@ export const ColorRegionSelector: React.FC<ColorRegionSelectorProps> = ({
   return (
     <div className="space-y-3">
       {/* Action Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 bg-[#18191A] p-2.5 rounded-xl border border-[#3E4042]">
+      <div className="flex flex-wrap items-center justify-between gap-2 bg-panel-2 p-2.5 rounded-xl border border-line">
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -225,7 +225,7 @@ export const ColorRegionSelector: React.FC<ColorRegionSelectorProps> = ({
             className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 shadow ${
               isDrawModeActive 
                 ? 'bg-rose-500 text-white ring-2 ring-rose-400' 
-                : 'bg-[#242526] hover:bg-[#343536] text-gray-200 border border-[#3E4042]'
+                : 'bg-panel hover:bg-panel-3 text-mist border border-line'
             }`}
           >
             <Crop size={13} />
@@ -235,7 +235,7 @@ export const ColorRegionSelector: React.FC<ColorRegionSelectorProps> = ({
           <button
             type="button"
             onClick={handleAddDefaultRegion}
-            className="px-2.5 py-1.5 rounded-lg bg-[#242526] hover:bg-[#343536] text-gray-300 text-xs font-medium border border-[#3E4042] transition-colors flex items-center gap-1"
+            className="px-2.5 py-1.5 rounded-lg bg-panel hover:bg-panel-3 text-mist-2 text-xs font-medium border border-line transition-colors flex items-center gap-1"
             title="Tạo khung vuông mẫu 50% ở giữa ảnh"
           >
             <Maximize2 size={12} /> Khung giữa ảnh
@@ -246,7 +246,7 @@ export const ColorRegionSelector: React.FC<ColorRegionSelectorProps> = ({
           <button
             type="button"
             onClick={() => onDraftRegionChange(null)}
-            className="text-[11px] text-gray-400 hover:text-rose-400 flex items-center gap-1 transition-colors"
+            className="text-[11px] text-mist-3 hover:text-rose-400 flex items-center gap-1 transition-colors"
           >
             <X size={12} /> Hủy khung vẽ
           </button>
@@ -259,7 +259,7 @@ export const ColorRegionSelector: React.FC<ColorRegionSelectorProps> = ({
         onMouseDown={handleImageMouseDown}
         onMouseMove={handleImageMouseMove}
         onMouseUp={handleImageMouseUp}
-        className={`relative rounded-2xl overflow-hidden border border-[#3E4042] bg-[#101112] max-h-[480px] flex items-center justify-center select-none shadow-xl ${
+        className={`relative rounded-2xl overflow-hidden border border-line bg-ink-deep max-h-[480px] flex items-center justify-center select-none shadow-xl ${
           isDrawModeActive ? 'cursor-crosshair' : 'cursor-default'
         }`}
       >
@@ -380,7 +380,7 @@ export const ColorRegionSelector: React.FC<ColorRegionSelectorProps> = ({
         )}
       </div>
 
-      <div className="flex items-center justify-between text-[11px] text-gray-400 px-1">
+      <div className="flex items-center justify-between text-[11px] text-mist-3 px-1">
         <span>💡 Bấm nút <strong>"✏️ Kéo chuột vẽ vùng mới"</strong> rồi kéo chuột trên ảnh để khoanh mảng sản phẩm.</span>
         <span>{entries.filter(e => e.region).length} mảng đã khoanh</span>
       </div>

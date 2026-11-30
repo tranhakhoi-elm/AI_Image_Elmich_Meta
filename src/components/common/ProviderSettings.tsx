@@ -25,43 +25,43 @@ export const ProviderSettingsButton: React.FC = () => {
     <>
       <button
         onClick={() => setIsOpen(true)}
-        className="fixed top-3 right-[60px] z-40 h-10 px-3 rounded-full bg-[#242526] border border-[#3E4042] text-[#1877F2] hover:bg-[#3A3B3C] flex items-center gap-2 shadow-lg transition-colors"
+        className="fixed top-3 right-[60px] z-40 h-10 px-3 rounded-full bg-panel border border-line text-brand hover:bg-panel-2 flex items-center gap-2 shadow-card transition-colors"
         title="App đang chạy bằng Meta Model API"
       >
         <Sparkles size={16} />
-        <span className="text-[12px] font-semibold text-white">Meta AI</span>
+        <span className="text-[12px] font-semibold text-mist">Meta AI</span>
       </button>
 
       {isOpen && (
-        <div className="fixed inset-0 z-[90] bg-black/60 flex items-center justify-center p-4" onClick={() => setIsOpen(false)}>
+        <div className="fixed inset-0 z-[90] bg-ink/60 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setIsOpen(false)}>
           <div
-            className="w-full max-w-md bg-[#242526] border border-[#3E4042] rounded-2xl shadow-2xl p-6"
+            className="w-full max-w-md bg-panel border border-line rounded-[24px] shadow-pop p-6"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between mb-4">
               <div>
-                <h3 className="text-white font-bold text-[17px]">Nhà cung cấp AI</h3>
-                <p className="text-[#B0B3B8] text-[13px] mt-1 leading-relaxed">
-                  Toàn bộ app chạy bằng <span className="text-white font-semibold">Meta Model API</span>:
-                  tạo/sửa ảnh bằng <span className="text-white font-semibold">Muse Image 1.0</span>,
+                <h3 className="text-mist font-display font-bold text-[17px]">Nhà cung cấp AI</h3>
+                <p className="text-mist-2 text-[13px] mt-1 leading-relaxed">
+                  Toàn bộ app chạy bằng <span className="text-mist font-semibold">Meta Model API</span>:
+                  tạo/sửa ảnh bằng <span className="text-mist font-semibold">Muse Image 1.0</span>,
                   phân tích, gợi ý, suy luận prompt và chat bằng{' '}
-                  <span className="text-white font-semibold">Muse Spark 1.3</span>.
+                  <span className="text-mist font-semibold">Muse Spark 1.3</span>.
                   Chất lượng ảnh xuất ra luôn cố định ở mức 2K.
                 </p>
               </div>
               <button
                 onClick={() => setIsOpen(false)}
-                className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-[#3A3B3C] text-gray-400 hover:text-white shrink-0"
+                className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-panel-3 text-mist-3 hover:text-mist shrink-0"
               >
                 <X size={16} />
               </button>
             </div>
 
-            <div className="bg-[#18191A] border border-[#3E4042] rounded-xl px-4 py-3">
-              <div className="text-white font-semibold text-[13px] mb-1">API key</div>
-              <p className="text-[#B0B3B8] text-[12px] leading-relaxed">
+            <div className="bg-panel-2 border border-line rounded-xl px-4 py-3">
+              <div className="text-mist font-semibold text-[13px] mb-1">API key</div>
+              <p className="text-mist-2 text-[12px] leading-relaxed">
                 Key được cấu hình phía server qua biến môi trường{' '}
-                <span className="text-white font-mono">META_MODEL_API_KEY</span>{' '}
+                <span className="text-mist font-mono">META_MODEL_API_KEY</span>{' '}
                 (Vercel → Settings → Environment Variables) — không cần nhập key
                 trong app. Lưu ý: Muse Image chỉ nhận key dạng trả-theo-lượt
                 (pay-as-you-go) đã bật Billing tại dev.meta.ai.
@@ -70,7 +70,7 @@ export const ProviderSettingsButton: React.FC = () => {
 
             <button
               onClick={() => setIsOpen(false)}
-              className="w-full mt-5 bg-[#1877F2] hover:bg-[#1663CC] text-white font-semibold text-[14px] rounded-xl py-2.5 transition-colors"
+              className="w-full mt-5 bg-brand-gradient hover:brightness-110 text-white font-display font-bold text-[14px] rounded-full py-2.5 shadow-brand transition-all"
             >
               Đóng
             </button>

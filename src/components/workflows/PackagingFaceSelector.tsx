@@ -355,25 +355,25 @@ export const PackagingFaceSelector: React.FC<PackagingFaceSelectorProps> = ({
   return (
     <div className="space-y-4">
       {/* 1. Bộ nhập kích thước hộp vật lý Dài x Rộng x Cao */}
-      <div className="p-3.5 rounded-xl bg-[#242526] border border-[#3E4042] space-y-3">
+      <div className="p-3.5 rounded-xl bg-panel border border-line space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <span className="text-xs font-bold text-white flex items-center gap-1.5">
-              <Box size={14} className="text-[#1877F2]" />
+            <span className="text-xs font-bold text-mist flex items-center gap-1.5">
+              <Box size={14} className="text-brand" />
               Kích thước hộp vật lý (mm) — Tự động tính tỷ lệ các mặt
             </span>
-            <p className="text-[11px] text-gray-400 mt-0.5">
+            <p className="text-[11px] text-mist-3 mt-0.5">
               Tỷ lệ các mặt hộp sẽ được tính toán chuẩn xác từ 3 chiều Dài × Rộng × Cao để định dạng khung kéo-thả.
             </p>
           </div>
-          <div className="text-[10px] text-gray-400 font-mono bg-[#18191A] px-2 py-1 rounded border border-[#3E4042]">
+          <div className="text-[10px] text-mist-3 font-mono bg-panel-2 px-2 py-1 rounded border border-line">
             Tỷ lệ bế: L:{L} | W:{W} | H:{H}
           </div>
         </div>
 
         <div className="grid grid-cols-3 gap-2.5">
           <div>
-            <label className="block text-[10px] font-bold text-gray-400 uppercase mb-1">Dài L (mm)</label>
+            <label className="block text-[10px] font-bold text-mist-3 uppercase mb-1">Dài L (mm)</label>
             <input
               type="number"
               min="10"
@@ -381,11 +381,11 @@ export const PackagingFaceSelector: React.FC<PackagingFaceSelectorProps> = ({
               value={dimensions.length}
               onChange={e => onDimensionsChange({ ...dimensions, length: e.target.value })}
               placeholder="VD: 200"
-              className="w-full bg-[#18191A] border border-[#3E4042] rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-[#1877F2]"
+              className="placeholder:text-mist-3 w-full bg-panel-2 border border-line rounded-lg px-3 py-2 text-xs text-mist outline-none focus:border-brand"
             />
           </div>
           <div>
-            <label className="block text-[10px] font-bold text-gray-400 uppercase mb-1">Rộng W (mm)</label>
+            <label className="block text-[10px] font-bold text-mist-3 uppercase mb-1">Rộng W (mm)</label>
             <input
               type="number"
               min="10"
@@ -393,11 +393,11 @@ export const PackagingFaceSelector: React.FC<PackagingFaceSelectorProps> = ({
               value={dimensions.width}
               onChange={e => onDimensionsChange({ ...dimensions, width: e.target.value })}
               placeholder="VD: 150"
-              className="w-full bg-[#18191A] border border-[#3E4042] rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-[#1877F2]"
+              className="placeholder:text-mist-3 w-full bg-panel-2 border border-line rounded-lg px-3 py-2 text-xs text-mist outline-none focus:border-brand"
             />
           </div>
           <div>
-            <label className="block text-[10px] font-bold text-gray-400 uppercase mb-1">Cao H (mm)</label>
+            <label className="block text-[10px] font-bold text-mist-3 uppercase mb-1">Cao H (mm)</label>
             <input
               type="number"
               min="10"
@@ -405,7 +405,7 @@ export const PackagingFaceSelector: React.FC<PackagingFaceSelectorProps> = ({
               value={dimensions.height}
               onChange={e => onDimensionsChange({ ...dimensions, height: e.target.value })}
               placeholder="VD: 250"
-              className="w-full bg-[#18191A] border border-[#3E4042] rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-[#1877F2]"
+              className="placeholder:text-mist-3 w-full bg-panel-2 border border-line rounded-lg px-3 py-2 text-xs text-mist outline-none focus:border-brand"
             />
           </div>
         </div>
@@ -414,7 +414,7 @@ export const PackagingFaceSelector: React.FC<PackagingFaceSelectorProps> = ({
       {/* 2. Thanh Tabs chọn 5 mặt */}
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <label className="text-[11px] font-bold text-gray-300 uppercase tracking-wider flex items-center gap-1.5">
+          <label className="text-[11px] font-bold text-mist-2 uppercase tracking-wider flex items-center gap-1.5">
             <Layers size={13} className="text-amber-400" />
             Chọn mặt để kéo-thả vị trí ({croppedCount}/5 mặt đã cắt)
           </label>
@@ -422,7 +422,7 @@ export const PackagingFaceSelector: React.FC<PackagingFaceSelectorProps> = ({
             <button
               type="button"
               onClick={handleResetRegions}
-              className="text-[10px] text-gray-400 hover:text-white flex items-center gap-1 transition-colors"
+              className="text-[10px] text-mist-3 hover:text-mist flex items-center gap-1 transition-colors"
               title="Đặt lại các khung về vị trí tiêu chuẩn"
             >
               <RotateCcw size={11} /> Tự động căn lại
@@ -431,7 +431,7 @@ export const PackagingFaceSelector: React.FC<PackagingFaceSelectorProps> = ({
               type="button"
               onClick={handleCropAll}
               disabled={isCroppingAll}
-              className="text-[10px] text-[#1877F2] hover:text-blue-400 font-bold flex items-center gap-1 transition-colors disabled:opacity-50"
+              className="text-[10px] text-brand hover:text-blue-400 font-bold flex items-center gap-1 transition-colors disabled:opacity-50"
             >
               <Scissors size={11} />
               {isCroppingAll ? 'Đang trích xuất...' : 'Cắt & Cập nhật 5 mặt'}
@@ -450,8 +450,8 @@ export const PackagingFaceSelector: React.FC<PackagingFaceSelectorProps> = ({
                 onClick={() => setActiveFace(def.key)}
                 className={`p-2 rounded-xl border text-center transition-all flex flex-col items-center justify-center relative ${
                   isSelected
-                    ? 'border-white bg-[#242526] shadow-md ring-1 ring-white/50'
-                    : 'border-[#3E4042] bg-[#18191A] hover:border-gray-500'
+                    ? 'border-line-strong bg-panel shadow-md ring-1 ring-line-strong/40'
+                    : 'border-line bg-panel-2 hover:border-line-strong'
                 }`}
               >
                 <div className="flex items-center gap-1">
@@ -459,11 +459,11 @@ export const PackagingFaceSelector: React.FC<PackagingFaceSelectorProps> = ({
                     className="w-2 h-2 rounded-full inline-block" 
                     style={{ backgroundColor: def.color }} 
                   />
-                  <span className="text-[11px] font-bold text-white truncate">
+                  <span className="text-[11px] font-bold text-mist truncate">
                     {def.shortLabel}
                   </span>
                 </div>
-                <span className="text-[9px] text-gray-400 mt-0.5 truncate max-w-full">
+                <span className="text-[9px] text-mist-3 mt-0.5 truncate max-w-full">
                   {def.getRatio({ L, W, H }).toFixed(2)}
                 </span>
                 {hasCropped && (
@@ -478,9 +478,9 @@ export const PackagingFaceSelector: React.FC<PackagingFaceSelectorProps> = ({
       </div>
 
       {/* 3. Vùng Canvas tương tác trên ảnh bế */}
-      <div className="relative rounded-2xl overflow-hidden border border-[#3E4042] bg-[#101112]">
+      <div className="relative rounded-2xl overflow-hidden border border-line bg-ink-deep">
         {/* Banner hướng dẫn thao tác */}
-        <div className="p-2.5 bg-[#18191A] border-b border-[#3E4042] flex items-center justify-between text-[11px]">
+        <div className="p-2.5 bg-panel-2 border-b border-line flex items-center justify-between text-[11px]">
           <div className="flex items-center gap-2">
             <span 
               className="px-2 py-0.5 rounded font-bold text-white text-[10px]"
@@ -488,11 +488,11 @@ export const PackagingFaceSelector: React.FC<PackagingFaceSelectorProps> = ({
             >
               Đang chỉnh: {activeDef.label}
             </span>
-            <span className="text-gray-400">
+            <span className="text-mist-3">
               {activeDef.getDimText({ L, W, H })}
             </span>
           </div>
-          <span className="text-[10px] text-gray-400 flex items-center gap-1">
+          <span className="text-[10px] text-mist-3 flex items-center gap-1">
             <Move size={11} /> Kéo khung để di chuyển • Kéo góc dưới phải để phóng to/thu nhỏ
           </span>
         </div>
@@ -576,13 +576,13 @@ export const PackagingFaceSelector: React.FC<PackagingFaceSelectorProps> = ({
       </div>
 
       {/* 4. Xem trước 5 ảnh đã crop */}
-      <div className="p-3.5 rounded-xl bg-[#242526] border border-[#3E4042] space-y-2.5">
+      <div className="p-3.5 rounded-xl bg-panel border border-line space-y-2.5">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-bold text-white flex items-center gap-1.5">
+          <span className="text-xs font-bold text-mist flex items-center gap-1.5">
             <CheckCircle2 size={13} className="text-emerald-400" />
             Xem trước 5 mặt trích xuất thực tế gửi cho {isMetaProvider() ? "Meta AI" : "Gemini"} dựng 3D
           </span>
-          <span className="text-[10px] text-gray-400">
+          <span className="text-[10px] text-mist-3">
             AI sẽ bọc chính xác 5 ảnh này lên 5 mặt hộp
           </span>
         </div>
@@ -594,8 +594,8 @@ export const PackagingFaceSelector: React.FC<PackagingFaceSelectorProps> = ({
               <div 
                 key={def.key}
                 onClick={() => setActiveFace(def.key)}
-                className={`p-1.5 rounded-lg border cursor-pointer transition-all flex flex-col items-center bg-[#18191A] ${
-                  activeFace === def.key ? 'border-white' : 'border-[#3E4042] hover:border-gray-500'
+                className={`p-1.5 rounded-lg border cursor-pointer transition-all flex flex-col items-center bg-panel-2 ${
+                  activeFace === def.key ? 'border-line-strong' : 'border-line hover:border-line-strong'
                 }`}
               >
                 <div className="h-16 w-full flex items-center justify-center bg-black/40 rounded overflow-hidden p-0.5 relative">
@@ -607,10 +607,10 @@ export const PackagingFaceSelector: React.FC<PackagingFaceSelectorProps> = ({
                       referrerPolicy="no-referrer" 
                     />
                   ) : (
-                    <span className="text-[9px] text-gray-500 italic">Chưa cắt</span>
+                    <span className="text-[9px] text-mist-3 italic">Chưa cắt</span>
                   )}
                 </div>
-                <div className="text-[10px] font-semibold text-gray-300 mt-1 flex items-center gap-1">
+                <div className="text-[10px] font-semibold text-mist-2 mt-1 flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: def.color }} />
                   {def.shortLabel}
                 </div>

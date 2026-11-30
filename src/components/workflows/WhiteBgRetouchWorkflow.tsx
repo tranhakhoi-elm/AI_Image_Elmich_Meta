@@ -4,6 +4,7 @@ import { AppState, AspectRatio, GenerationSettings } from '../../../types';
 import { analyzeProductMaterials } from '../../../services/geminiService';
 import { FileDropzone } from '../common/FileDropzone';
 import { ModelSelection } from '../common/ModelSelection';
+import { MonkeySay } from '../common/MonkeySay';
 import { JobShell, JobSettingChip } from '../stream/JobShell';
 import { StreamSection } from '../stream/StreamSection';
 
@@ -126,7 +127,7 @@ export const WhiteBgRetouchWorkflow: React.FC<WhiteBgRetouchWorkflowProps> = ({
                               : [...selectedList, item.id];
                             setSettings({...settings, whiteBGSelectedCategories: nextList});
                           }}
-                          className="accent-[#1877F2] rounded w-4 h-4 cursor-pointer"
+                          className="accent-[#7C5CFF] rounded w-4 h-4 cursor-pointer"
                         />
                         <span className="text-[10px] text-mist select-none">{item.label}</span>
                       </label>
@@ -215,10 +216,10 @@ export const WhiteBgRetouchWorkflow: React.FC<WhiteBgRetouchWorkflowProps> = ({
                     <option value="4:1" className="bg-panel-2">4:1 Siêu rộng</option>
                  </select>
               </div>
-              <p className="text-[11px] leading-relaxed text-mist-2">
+              <MonkeySay pose="thinking">
                 Ô <span className="text-mist font-semibold">“Chỉnh sửa ưu tiên”</span> đã chuyển xuống
                 thanh ghim ở đáy màn hình — gõ một câu rồi bấm <span className="text-mist font-semibold">Tạo ảnh</span>.
-              </p>
+              </MonkeySay>
             </div>
 
             <ModelSelection imageSize={settings.imageSize} onChange={(size) => setSettings({ ...settings, imageSize: size })} imageModel={settings.imageModel} onModelChange={(model) => setSettings({ ...settings, imageModel: model })} />

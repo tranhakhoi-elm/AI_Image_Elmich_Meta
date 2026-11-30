@@ -32,7 +32,7 @@ export const FileDropzone: React.FC<React.HTMLAttributes<HTMLDivElement> & { onF
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
-      className={`${className || ''} ${isDragActive ? '!border-[#1877F2] !bg-[#1877F2]/10 transition-all' : ''}`}
+      className={`${className || ''} ${isDragActive ? '!border-[#7C5CFF] !bg-[#7C5CFF]/10 transition-all' : ''}`}
     >
       {children}
     </div>

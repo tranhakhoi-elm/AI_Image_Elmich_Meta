@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { ArrowRight, ShieldCheck } from 'lucide-react';
-import { MascotGreeting } from './Mascot';
+import { MonkeySay } from './MonkeySay';
+import { MascotAstro } from './Mascot';
+import { CosmicDecor } from './CosmicDecor';
 
 interface LockScreenProps {
   onUnlock: () => void;
@@ -20,17 +22,22 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlock }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-[300] bg-ink-deep flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-      {/* Quầng sáng vàng chuối ấm phía sau thẻ */}
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(560px_circle_at_50%_38%,rgba(255,197,49,0.35),transparent_65%)]" />
-      <div className="relative bg-panel border border-line rounded-[28px] p-5 sm:p-8 max-w-md w-full shadow-pop text-center my-auto animate-rise">
-        {/* Khỉ thợ chào ở đầu thẻ, cạnh tiêu đề — điểm chạm thân thiện đầu tiên */}
-        <div className="flex items-center gap-4 text-left mb-6 sm:mb-8">
-          <MascotGreeting size={84} className="shrink-0" />
-          <div className="min-w-0">
-            <h2 className="text-xl sm:text-2xl font-display font-bold text-mist mb-1.5">Elmich AI Design Studio</h2>
-            <p className="text-xs sm:text-sm text-mist-2 leading-relaxed">Khỉ thợ chào bạn! Nền tảng trí tuệ nhân tạo chuyên biệt cho thiết kế sản phẩm, bao bì & kiểm duyệt Elmich</p>
-          </div>
+    <div className="fixed inset-0 z-[300] bg-cosmic flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+      {/* Quầng tinh vân tím đậm rất mờ phía sau thẻ + decor vũ trụ */}
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(560px_circle_at_50%_38%,rgba(62,38,168,0.22),transparent_65%)]" />
+      <CosmicDecor />
+      <div className="relative bg-panel backdrop-blur-xl border border-line rounded-[28px] p-5 sm:p-8 max-w-md w-full shadow-pop text-center my-auto animate-rise">
+        {/* Khỉ phi hành gia lơ lửng chào ở đầu thẻ — hero của theme vũ trụ,
+            kèm bong bóng thoại chỉ dẫn (điểm chạm thân thiện đầu tiên). */}
+        <div className="flex justify-center mb-2">
+          <MascotAstro size={148} />
+        </div>
+        <div className="text-left mb-6 sm:mb-8">
+          <h2 className="text-xl sm:text-2xl font-display font-bold text-cosmic-gradient mb-4">Elmich AI Design Studio</h2>
+          <MonkeySay
+            pose="hello"
+            text="Chào bạn! iOhk là khỉ thợ của xưởng ảnh Elmich nè — chuyên thiết kế sản phẩm, bao bì & kiểm duyệt. Nhập mã PIN để iOhk mở cửa studio cho bạn nha!"
+          />
         </div>
 
         <form onSubmit={handlePasswordSubmit} className="space-y-4 text-left">

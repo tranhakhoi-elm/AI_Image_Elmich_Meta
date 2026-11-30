@@ -143,7 +143,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.15 }}
-      className="fixed inset-0 z-[90] bg-[#2b2118]/45 backdrop-blur-[2px] flex items-start justify-center px-3 pt-[12vh]"
+      className="fixed inset-0 z-[90] bg-[#010208]/60 backdrop-blur-[2px] flex items-start justify-center px-3 pt-[12vh]"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -204,7 +204,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                   <span
                     className={`w-8 h-8 shrink-0 rounded-xl border flex items-center justify-center [&_svg]:w-[17px] [&_svg]:h-[17px] ${
                       isActive
-                        ? 'bg-white border-brand/40 text-brand'
+                        ? 'bg-panel-3 border-brand/40 text-brand-deep'
                         : 'bg-panel-2 border-line text-mist-2'
                     }`}
                   >

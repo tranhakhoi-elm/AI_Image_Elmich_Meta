@@ -16,9 +16,9 @@ interface StepIndicatorProps {
 export const StepIndicator: React.FC<StepIndicatorProps> = ({ current, total, labels }) => (
   <div className="w-full mb-6 sm:mb-8">
     <div className="flex items-center justify-between relative px-2">
-      <div className="absolute top-4 left-4 right-4 h-0.5 bg-[#3E4042] -translate-y-1/2 z-0" />
+      <div className="absolute top-4 left-4 right-4 h-0.5 bg-panel-3 -translate-y-1/2 z-0" />
       <motion.div
-        className="absolute top-4 left-4 h-0.5 bg-gradient-to-r from-blue-500 to-[#1877F2] -translate-y-1/2 z-0"
+        className="absolute top-4 left-4 h-0.5 bg-brand-gradient -translate-y-1/2 z-0"
         initial={{ width: 0 }}
         animate={{ width: total > 1 ? `calc(${((current - 1) / (total - 1)) * 100}% - 16px)` : '100%' }}
         transition={{ duration: 0.4, ease: "easeInOut" }}
@@ -32,10 +32,10 @@ export const StepIndicator: React.FC<StepIndicatorProps> = ({ current, total, la
             <motion.div
               className={`w-8 h-8 rounded-full flex items-center justify-center border-2 transition-all duration-200 ${
                 isActive
-                  ? 'bg-[#18191A] border-[#1877F2] text-[#1877F2] shadow-[0_0_12px_rgba(24,119,242,0.5)] font-bold'
+                  ? 'bg-panel border-brand text-brand shadow-brand font-bold'
                   : isCompleted
-                  ? 'bg-[#1877F2] border-[#1877F2] text-white'
-                  : 'bg-[#242526] border-[#3E4042] text-gray-400'
+                  ? 'bg-mint border-mint text-white'
+                  : 'bg-panel border-line text-mist-3'
               }`}
               animate={isActive ? { scale: 1.08 } : { scale: 1 }}
             >
@@ -44,7 +44,7 @@ export const StepIndicator: React.FC<StepIndicatorProps> = ({ current, total, la
             
             {/* Desktop / Tablet labels under each dot */}
             <div className={`hidden sm:block mt-2 text-center text-[10px] font-bold uppercase tracking-wider max-w-[85px] truncate transition-colors duration-200 ${
-              isActive ? 'text-[#1877F2]' : isCompleted ? 'text-gray-200' : 'text-gray-500'
+              isActive ? 'text-brand' : isCompleted ? 'text-mist-2' : 'text-mist-3'
             }`}>
               {label}
             </div>
@@ -55,8 +55,8 @@ export const StepIndicator: React.FC<StepIndicatorProps> = ({ current, total, la
 
     {/* Mobile active step banner (eliminates overlapping text collisions on phones) */}
     <div className="sm:hidden mt-2.5 flex items-center justify-center gap-1.5 text-xs text-center">
-      <span className="text-gray-400 font-medium">Bước {current}/{total}:</span>
-      <span className="text-[#1877F2] font-bold uppercase tracking-wide">{labels[current - 1]}</span>
+      <span className="text-mist-3 font-medium">Bước {current}/{total}:</span>
+      <span className="text-brand font-bold uppercase tracking-wide">{labels[current - 1]}</span>
     </div>
   </div>
 );

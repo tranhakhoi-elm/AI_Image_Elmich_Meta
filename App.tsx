@@ -64,6 +64,10 @@ import { FileDropzone } from './src/components/common/FileDropzone';
 import { ModelSelection } from './src/components/common/ModelSelection';
 import { AppHomeScreen, AppTile } from './src/components/common/AppHomeScreen';
 import { HistoryView } from './src/components/history/HistoryView';
+import { ResultCard } from './src/components/stream/ResultCard';
+import { ConfettiBurst } from './src/components/common/ConfettiBurst';
+import { Mascot, MascotPose } from './src/components/common/Mascot';
+import { MonkeySay } from './src/components/common/MonkeySay';
 import {
   CAMERA_APERTURES,
   CAMERA_ISO,
@@ -71,7 +75,7 @@ import {
 } from './constants';
 import { analyzePackagingContent, extractStandardParamsWithAI, generateProductImage, editProductImage, analyzeProductMaterials, getAiSuggestions, analyzeConceptAndCamera, analyzeTechConceptAndCamera, suggestPropsForConcept, getFallbackProps, suggestTechVisuals, suggestTechConcepts, analyzeStagingScene, analyzeStudioConcept, generateImageForChat, chatWithAI } from './services/geminiService';
 import { isMetaProvider } from './services/metaService';
-import { logGeneratedImage, rateGeneratedImage, fetchCategoryGuidance, fetchChatHistory, deleteChatHistorySession } from './services/historyService';
+import { logGeneratedImage, rateGeneratedImage, fetchCategoryGuidance, fetchChatHistory, deleteChatHistorySession, ImageHistoryRecord } from './services/historyService';
 
 // Danh sách công cụ hiển thị trên màn hình chọn công cụ (AppHomeScreen) —
 // mỗi công cụ là 1 icon vuông màu đặc, giống springboard iPhone.
@@ -313,6 +317,25 @@ const App: React.FC = () => {
   }, []);
 
   const [activeImage, setActiveImage] = useState<GeneratedImage | null>(null);
+  // Giai đoạn 2b — vùng kết quả dùng ResultCard: tối đa 2 bản được "ghim"
+  // để so sánh cạnh nhau, và tập id ảnh đã được đánh giá "Rất tốt!" trong
+  // phiên (đồng bộ với modal phản hồi sẵn có bên dưới).
+  const [pinnedResultIds, setPinnedResultIds] = useState<string[]>([]);
+  const [ratedGoodIds, setRatedGoodIds] = useState<string[]>([]);
+  // Confetti + khỉ cheer chúc mừng (job xong / chấm "Rất tốt!").
+  const [confettiKey, setConfettiKey] = useState(0);
+  const [celebration, setCelebration] = useState<string | null>(null);
+  // Biểu cảm khỉ đi kèm lời mừng: 'wow' khi có kết quả mới, 'proud' khi
+  // job được chấm "Rất tốt!".
+  const [celebrationPose, setCelebrationPose] = useState<MascotPose>('wow');
+  const celebrationTimer = useRef<number | undefined>(undefined);
+  const celebrate = (message: string, pose: MascotPose = 'wow') => {
+    setConfettiKey(k => k + 1);
+    setCelebration(message);
+    setCelebrationPose(pose);
+    window.clearTimeout(celebrationTimer.current);
+    celebrationTimer.current = window.setTimeout(() => setCelebration(null), 2800);
+  };
   const [editPrompt, setEditPrompt] = useState('');
   const [editReferenceImage, setEditReferenceImage] = useState<string | null>(null);
 
@@ -916,6 +939,7 @@ const App: React.FC = () => {
       const newImages: GeneratedImage[] = urls.map((url, i) => ({ id: `${time}-${i}`, url, prompt: finalSettings.concept, timestamp: time, settings: { ...finalSettings }, variant: i + 1 }));
       setGallery(prev => [...newImages, ...prev]);
       setActiveImage(newImages[0]);
+      celebrate('Xong rồi nè! iOhk vừa tạo xong ảnh mới cho bạn đó — xem thử bên dưới nha.');
       // Ghi lịch sử dùng chung (bắn-và-quên, không chặn UI nếu backend chưa cấu hình)
       newImages.forEach(img => {
         logGeneratedImage({
@@ -954,6 +978,7 @@ const App: React.FC = () => {
       };
       setGallery(prev => [newImage, ...prev]);
       setActiveImage(newImage);
+      celebrate('Xong rồi nè! iOhk vừa sửa xong ảnh cho bạn đó.');
       setEditPrompt("");
       setEditReferenceImage(null);
       logGeneratedImage({
@@ -1004,9 +1029,9 @@ const App: React.FC = () => {
     <div className="w-full mb-8">
       <div className="flex items-center justify-between relative">
         {/* Progress Line */}
-        <div className="absolute top-1/2 left-0 w-full h-0.5 bg-[#242526]/10 -translate-y-1/2 z-0" />
-        <motion.div 
-          className="absolute top-1/2 left-0 h-0.5 bg-gradient-to-r from-cyan-500 to-blue-500 -translate-y-1/2 z-0"
+        <div className="absolute top-1/2 left-0 w-full h-0.5 bg-line -translate-y-1/2 z-0" />
+        <motion.div
+          className="absolute top-1/2 left-0 h-0.5 bg-brand-gradient -translate-y-1/2 z-0"
           initial={{ width: 0 }}
           animate={{ width: `${((current - 1) / (total - 1)) * 100}%` }}
           transition={{ duration: 0.5, ease: "easeInOut" }}
@@ -1021,16 +1046,16 @@ const App: React.FC = () => {
             <div key={idx} className="relative z-10 flex flex-col items-center">
               <motion.div 
                 className={`w-8 h-8 rounded-full flex items-center justify-center border-2 transition-colors duration-300 ${
-                  isActive ? 'bg-[#242526] border-[#1877F2] text-[#1877F2] shadow-[0_0_15px_rgba(34,211,238,0.4)]' : 
-                  isCompleted ? 'bg-[#1877F2] border-cyan-500 text-white' : 
-                  'bg-[#242526] border-[#3E4042] text-white/40'
+                  isActive ? 'bg-panel border-brand text-brand shadow-brand' :
+                  isCompleted ? 'bg-brand border-brand text-white' :
+                  'bg-panel border-line text-mist-3'
                 }`}
                 animate={isActive ? { scale: 1.1 } : { scale: 1 }}
               >
                 {isCompleted ? <Check size={16} strokeWidth={3} /> : <span className="text-xs font-bold">{stepNum}</span>}
               </motion.div>
               <div className={`absolute top-10 whitespace-nowrap text-[8px] font-bold uppercase tracking-wider transition-colors duration-300 ${
-                isActive ? 'text-[#1877F2]' : 'text-white'
+                isActive ? 'text-brand' : 'text-mist'
               }`}>
                 {label}
               </div>
@@ -1282,25 +1307,25 @@ const App: React.FC = () => {
           >
             {stagingStep === 1 && (
                 <div className="space-y-4">
-                    <label className="block text-[9px] font-bold text-white uppercase">Mô tả ý tưởng trang trí</label>
-                    <textarea className="w-full h-32 bg-[#242526]  border border-[#3E4042] rounded-xl px-4 py-3 text-sm text-white focus:border-[#1877F2] outline-none resize-none transition-colors custom-scrollbar" placeholder="VD: Phòng khách hiện đại với sofa xám, ánh sáng nắng chiều len lỏi qua cửa sổ..." value={settings.concept} onChange={e => setSettings({...settings, concept: e.target.value})} />
-                    <button onClick={() => settings.concept ? setStagingStep(2) : setAlertMessage("Thiếu mô tả!")} className="w-full py-4 bg-[#1877F2] text-white font-bold rounded-xl uppercase text-xs shadow-[0_0_20px_rgba(34,211,238,0.2)]">Tiếp tục</button>
+                    <label className="block text-[9px] font-bold text-mist uppercase">Mô tả ý tưởng trang trí</label>
+                    <textarea className="w-full h-32 bg-panel-2  border border-line rounded-xl px-4 py-3 text-sm text-mist focus:border-brand outline-none resize-none transition-colors custom-scrollbar" placeholder="VD: Phòng khách hiện đại với sofa xám, ánh sáng nắng chiều len lỏi qua cửa sổ..." value={settings.concept} onChange={e => setSettings({...settings, concept: e.target.value})} />
+                    <button onClick={() => settings.concept ? setStagingStep(2) : setAlertMessage("Thiếu mô tả!")} className="w-full py-4 bg-brand-gradient text-white font-bold rounded-xl uppercase text-xs shadow-[0_0_20px_rgba(34,211,238,0.2)]">Tiếp tục</button>
                 </div>
             )}
             {stagingStep === 2 && (
                 <div className="space-y-4">
-                    <label className="block text-[9px] font-bold text-white uppercase">Tải lên ảnh hiện trạng</label>
-                    <FileDropzone onFilesDrop={(f) => onImageUpload(f, 'product')} onClick={() => productFilesRef.current?.click()} className="aspect-video w-full bg-[#242526]  border-2 border-dashed border-[#3E4042] rounded-xl flex items-center justify-center cursor-pointer overflow-hidden relative group hover:border-[#1877F2] transition-all">
-                        {settings.productImages[0] ? <img src={settings.productImages[0]} className="w-full h-full object-contain" referrerPolicy="no-referrer" /> : <span className="text-white font-bold uppercase text-[10px] group-hover:text-[#1877F2]">+ Ảnh thực tế</span>}
+                    <label className="block text-[9px] font-bold text-mist uppercase">Tải lên ảnh hiện trạng</label>
+                    <FileDropzone onFilesDrop={(f) => onImageUpload(f, 'product')} onClick={() => productFilesRef.current?.click()} className="aspect-video w-full bg-panel-2  border-2 border-dashed border-line rounded-xl flex items-center justify-center cursor-pointer overflow-hidden relative group hover:border-brand transition-all">
+                        {settings.productImages[0] ? <img src={settings.productImages[0]} className="w-full h-full object-contain" referrerPolicy="no-referrer" /> : <span className="text-mist font-bold uppercase text-[10px] group-hover:text-brand">+ Ảnh thực tế</span>}
                     </FileDropzone>
                     <input type="file" hidden ref={productFilesRef} accept="image/*" onChange={e => onImageUpload(e, 'product')} />
 
                     <div>
-                      <label className="block text-[9px] font-bold text-white uppercase mb-2">Mô tả đặc tính vật liệu (Quan trọng để khử CGI)</label>
+                      <label className="block text-[9px] font-bold text-mist uppercase mb-2">Mô tả đặc tính vật liệu (Quan trọng để khử CGI)</label>
                       <textarea 
                         rows={3}
                         placeholder="Ví dụ: Inox xước hairline mờ, tay cầm nhựa nhám, nắp kính cường lực..."
-                        className="w-full bg-[#242526] border border-[#3E4042] rounded-xl px-4 py-3 text-xs text-white outline-none focus:border-[#1877F2] resize-none transition-all placeholder:text-gray-500"
+                        className="w-full bg-panel-2 border border-line rounded-xl px-4 py-3 text-xs text-mist outline-none focus:border-brand resize-none transition-all placeholder:text-gray-500"
                         value={settings.whiteBGMaterialsDescription || ''}
                         onChange={e => setSettings({...settings, whiteBGMaterialsDescription: e.target.value})}
                       />
@@ -1327,57 +1352,57 @@ const App: React.FC = () => {
                           setIsAnalyzingMaterial(false);
                         }
                       }}
-                      className="w-full py-2 bg-[#2A2B2C] border border-[#1877F2]/30 text-[#1877F2] font-bold rounded-xl text-xs hover:bg-[#1877F2]/10 transition-all flex items-center justify-center gap-2"
+                      className="w-full py-2 bg-panel-2 border border-brand/30 text-brand font-bold rounded-xl text-xs hover:bg-brand/10 transition-all flex items-center justify-center gap-2"
                     >
                       {isAnalyzingMaterial ? <Loader2 size={14} className="animate-spin" /> : <Wand2 size={14} />}
                       {isAnalyzingMaterial ? 'Đang phân tích chất liệu...' : '✨ Tự động nhận diện chất liệu bằng AI'}
                     </button>
 
                     <div className="flex gap-2">
-                      <button type="button" onClick={() => setStagingStep(1)} className="flex-1 py-4 border border-[#3E4042] text-white rounded-xl text-[10px] font-bold hover:bg-[#242526] ">Quay lại</button>
-                      <button type="button" onClick={() => settings.productImages[0] ? setStagingStep(3) : setAlertMessage("Thiếu ảnh!")} className="flex-[2] py-4 bg-[#1877F2] text-white font-bold rounded-xl uppercase text-xs">Tiếp tục</button>
+                      <button type="button" onClick={() => setStagingStep(1)} className="flex-1 py-4 border border-line text-mist rounded-xl text-[10px] font-bold hover:bg-panel-2 ">Quay lại</button>
+                      <button type="button" onClick={() => settings.productImages[0] ? setStagingStep(3) : setAlertMessage("Thiếu ảnh!")} className="flex-[2] py-4 bg-brand-gradient text-white font-bold rounded-xl uppercase text-xs">Tiếp tục</button>
                     </div>
                 </div>
             )}
             {stagingStep === 3 && (
                 <div className="space-y-4">
-                    <label className="block text-[9px] font-bold text-white uppercase">Ảnh mẫu phong cách tham khảo</label>
-                    <FileDropzone onFilesDrop={(f) => onImageUpload(f, 'reference')} onClick={() => refFileRef.current?.click()} className="aspect-video w-full bg-[#242526]  border-2 border-dashed border-[#3E4042] rounded-xl flex items-center justify-center cursor-pointer overflow-hidden relative group hover:border-[#1877F2] transition-all">
-                        {settings.referenceImage ? <img src={settings.referenceImage} className="w-full h-full object-contain" referrerPolicy="no-referrer" /> : <span className="text-white font-bold uppercase text-[10px] group-hover:text-[#1877F2]">+ Ảnh mẫu phong cách</span>}
+                    <label className="block text-[9px] font-bold text-mist uppercase">Ảnh mẫu phong cách tham khảo</label>
+                    <FileDropzone onFilesDrop={(f) => onImageUpload(f, 'reference')} onClick={() => refFileRef.current?.click()} className="aspect-video w-full bg-panel-2  border-2 border-dashed border-line rounded-xl flex items-center justify-center cursor-pointer overflow-hidden relative group hover:border-brand transition-all">
+                        {settings.referenceImage ? <img src={settings.referenceImage} className="w-full h-full object-contain" referrerPolicy="no-referrer" /> : <span className="text-mist font-bold uppercase text-[10px] group-hover:text-brand">+ Ảnh mẫu phong cách</span>}
                     </FileDropzone>
                     <input type="file" hidden ref={refFileRef} accept="image/*" onChange={e => onImageUpload(e, 'reference')} />
                     <div className="flex gap-2">
-                      <button onClick={() => setStagingStep(2)} className="flex-1 py-4 border border-[#3E4042] text-white rounded-xl text-[10px] font-bold hover:bg-[#242526] ">Quay lại</button>
-                      <button onClick={handleStagingAnalysis} className="flex-[2] py-4 bg-[#1877F2] text-white font-bold rounded-xl uppercase text-xs">AI Phân tích</button>
+                      <button onClick={() => setStagingStep(2)} className="flex-1 py-4 border border-line text-mist rounded-xl text-[10px] font-bold hover:bg-panel-2 ">Quay lại</button>
+                      <button onClick={handleStagingAnalysis} className="flex-[2] py-4 bg-brand-gradient text-white font-bold rounded-xl uppercase text-xs">AI Phân tích</button>
                     </div>
                 </div>
             )}
             {stagingStep === 4 && (
                 <div className="space-y-4">
-                    <label className="block text-[9px] font-bold text-white uppercase">Gợi ý đạo cụ phối cảnh</label>
+                    <label className="block text-[9px] font-bold text-mist uppercase">Gợi ý đạo cụ phối cảnh</label>
                     <div className="flex flex-wrap gap-2 max-h-60 overflow-y-auto custom-scrollbar pr-1">
                        {displayedProps.map(p => (
-                         <button key={p} onClick={() => toggleProp(p)} className={`px-3 py-2 rounded-lg border text-[9px] font-bold transition-all ${settings.props.some(i => i.name === p) ? 'bg-[#1877F2] text-white border-[#1877F2]' : 'bg-[#242526] shadow-sm text-white border-[#3E4042] text-white hover:text-white'}`}>{p}</button>
+                         <button key={p} onClick={() => toggleProp(p)} className={`px-3 py-2 rounded-lg border text-[9px] font-bold transition-all ${settings.props.some(i => i.name === p) ? 'bg-brand text-white border-brand' : 'bg-panel-2 shadow-sm text-mist border-line text-mist hover:text-mist'}`}>{p}</button>
                        ))}
                     </div>
-                    <div className="flex gap-2 mt-4 pt-4 border-t border-[#3E4042]">
-                       <input type="text" placeholder="Thêm vật phẩm khác..." className="flex-1 bg-[#242526]  border border-[#3E4042] rounded-xl px-4 text-xs text-white outline-none focus:border-[#1877F2]" value={customProp} onChange={e => setCustomProp(e.target.value)} onKeyDown={e => e.key === 'Enter' && addCustomPropToList()} />
-                       <button type="button" onClick={addCustomPropToList} className="px-5 bg-[#3A3B3C] rounded-xl text-white font-bold hover:bg-[#242526]/20 transition-all">+</button>
+                    <div className="flex gap-2 mt-4 pt-4 border-t border-line">
+                       <input type="text" placeholder="Thêm vật phẩm khác..." className="flex-1 bg-panel-2  border border-line rounded-xl px-4 text-xs text-mist outline-none focus:border-brand" value={customProp} onChange={e => setCustomProp(e.target.value)} onKeyDown={e => e.key === 'Enter' && addCustomPropToList()} />
+                       <button type="button" onClick={addCustomPropToList} className="px-5 bg-panel-3 rounded-xl text-mist font-bold hover:bg-panel-3 transition-all">+</button>
                     </div>
                     <div className="flex gap-2 mt-4">
-                      <button onClick={() => setStagingStep(3)} className="flex-1 py-4 border border-[#3E4042] text-white rounded-xl text-[10px] font-bold hover:bg-[#242526] ">Quay lại</button>
-                      <button onClick={() => setStagingStep(5)} className="flex-[2] py-4 bg-[#1877F2] text-white font-bold rounded-xl uppercase text-xs">Tiếp tục</button>
+                      <button onClick={() => setStagingStep(3)} className="flex-1 py-4 border border-line text-mist rounded-xl text-[10px] font-bold hover:bg-panel-2 ">Quay lại</button>
+                      <button onClick={() => setStagingStep(5)} className="flex-[2] py-4 bg-brand-gradient text-white font-bold rounded-xl uppercase text-xs">Tiếp tục</button>
                     </div>
                 </div>
             )}
             {stagingStep === 5 && (
                 <div className="space-y-5">
-                   <div className="bg-[#242526]  rounded-xl p-4 border border-[#3E4042] space-y-2 text-center">
-                       <h3 className="font-bold text-white text-sm">Sẵn sàng dựng phối cảnh</h3>
-                       <p className="text-[10px] text-white">Concept: {settings.concept.substring(0, 30)}... | Props: {settings.props.length}</p>
+                   <div className="bg-panel-2  rounded-xl p-4 border border-line space-y-2 text-center">
+                       <h3 className="font-bold text-mist text-sm">Sẵn sàng dựng phối cảnh</h3>
+                       <p className="text-[10px] text-mist">Concept: {settings.concept.substring(0, 30)}... | Props: {settings.props.length}</p>
                    </div>
                    {renderModelSelection()}
-                   <button onClick={() => startGeneration()} className="w-full py-4 bg-[#1877F2] text-white font-bold rounded-xl uppercase text-xs shadow-xl">Tạo ảnh</button>
+                   <button onClick={() => startGeneration()} className="w-full py-4 bg-brand-gradient text-white font-bold rounded-xl uppercase text-xs shadow-xl">Tạo ảnh</button>
                 </div>
             )}
           </motion.div>
@@ -1403,51 +1428,51 @@ const App: React.FC = () => {
           {techStep === 1 && (
             <div className="space-y-4">
               <div className="grid grid-cols-3 gap-2">
-                <input type="text" placeholder="Tên sản phẩm..." className="col-span-2 bg-[#242526]  border border-[#3E4042] rounded-xl px-4 py-3 text-sm text-white outline-none focus:border-[#1877F2] transition-colors" value={settings.productName} onChange={e => setSettings({...settings, productName: e.target.value})} />
-                <input type="text" placeholder="Mã sản phẩm..." className="bg-[#242526]  border border-[#3E4042] rounded-xl px-4 py-3 text-sm text-white outline-none focus:border-[#1877F2] transition-colors" value={settings.productCode || ''} onChange={e => setSettings({...settings, productCode: e.target.value})} />
+                <input type="text" placeholder="Tên sản phẩm..." className="col-span-2 bg-panel-2  border border-line rounded-xl px-4 py-3 text-sm text-mist outline-none focus:border-brand transition-colors" value={settings.productName} onChange={e => setSettings({...settings, productName: e.target.value})} />
+                <input type="text" placeholder="Mã sản phẩm..." className="bg-panel-2  border border-line rounded-xl px-4 py-3 text-sm text-mist outline-none focus:border-brand transition-colors" value={settings.productCode || ''} onChange={e => setSettings({...settings, productCode: e.target.value})} />
               </div>
-              <textarea placeholder="Mô tả tính năng kỹ thuật..." className="w-full h-24 bg-[#242526]  border border-[#3E4042] rounded-xl px-4 py-3 text-sm text-white resize-none outline-none focus:border-[#1877F2] transition-colors custom-scrollbar" value={settings.techDescription} onChange={e => setSettings({...settings, techDescription: e.target.value})} />
-              <FileDropzone onFilesDrop={(f) => onImageUpload(f, 'product')} onClick={() => productFilesRef.current?.click()} className="h-32 w-full bg-[#242526]  border-2 border-dashed border-[#3E4042] rounded-xl flex items-center justify-center cursor-pointer overflow-hidden group hover:border-[#1877F2] transition-all">
-                {settings.productImages.length > 0 ? <img src={settings.productImages[0]} className="h-full object-contain" referrerPolicy="no-referrer" /> : <span className="text-white text-xs font-bold uppercase group-hover:text-[#1877F2]">+ Ảnh SP</span>}
+              <textarea placeholder="Mô tả tính năng kỹ thuật..." className="w-full h-24 bg-panel-2  border border-line rounded-xl px-4 py-3 text-sm text-mist resize-none outline-none focus:border-brand transition-colors custom-scrollbar" value={settings.techDescription} onChange={e => setSettings({...settings, techDescription: e.target.value})} />
+              <FileDropzone onFilesDrop={(f) => onImageUpload(f, 'product')} onClick={() => productFilesRef.current?.click()} className="h-32 w-full bg-panel-2  border-2 border-dashed border-line rounded-xl flex items-center justify-center cursor-pointer overflow-hidden group hover:border-brand transition-all">
+                {settings.productImages.length > 0 ? <img src={settings.productImages[0]} className="h-full object-contain" referrerPolicy="no-referrer" /> : <span className="text-mist text-xs font-bold uppercase group-hover:text-brand">+ Ảnh SP</span>}
               </FileDropzone>
               <input type="file" hidden ref={productFilesRef} accept="image/*" multiple onChange={e => onImageUpload(e, 'product')} />
-              <button onClick={() => (settings.productName && settings.techDescription) ? setTechStep(2) : setAlertMessage("Thiếu thông tin")} className="w-full py-4 bg-[#1877F2] text-white font-bold rounded-xl uppercase text-xs">Tiếp tục</button>
+              <button onClick={() => (settings.productName && settings.techDescription) ? setTechStep(2) : setAlertMessage("Thiếu thông tin")} className="w-full py-4 bg-brand-gradient text-white font-bold rounded-xl uppercase text-xs">Tiếp tục</button>
             </div>
           )}
 
           {techStep === 2 && (
             <div className="space-y-4">
-              <label className="block text-[9px] font-bold text-white uppercase">Kích thước sản phẩm</label>
+              <label className="block text-[9px] font-bold text-mist uppercase">Kích thước sản phẩm</label>
               <div className="grid grid-cols-3 gap-3">
                  {['length', 'width', 'height'].map(f => (
-                   <input key={f} type="number" placeholder={f === 'length' ? 'Dài (mm)' : f === 'width' ? 'Rộng (mm)' : 'Cao (mm)'} className="bg-[#242526]  border border-[#3E4042] rounded-lg p-3 text-xs text-white outline-none focus:border-[#1877F2] transition-colors" value={(settings.dimensions as any)[f]} onChange={e => setSettings({...settings, dimensions: {...settings.dimensions, [f]: e.target.value}})} />
+                   <input key={f} type="number" placeholder={f === 'length' ? 'Dài (mm)' : f === 'width' ? 'Rộng (mm)' : 'Cao (mm)'} className="bg-panel-2  border border-line rounded-lg p-3 text-xs text-mist outline-none focus:border-brand transition-colors" value={(settings.dimensions as any)[f]} onChange={e => setSettings({...settings, dimensions: {...settings.dimensions, [f]: e.target.value}})} />
                  ))}
               </div>
               <div className="flex gap-2">
-                <button onClick={() => setTechStep(1)} className="flex-1 py-4 border border-[#3E4042] text-white rounded-xl text-[10px] font-bold hover:bg-[#242526] ">Quay lại</button>
-                <button onClick={handleTechAnalysis} className="flex-[2] py-4 bg-[#1877F2] text-white font-bold rounded-xl uppercase text-xs">AI Thiết kế Visual</button>
+                <button onClick={() => setTechStep(1)} className="flex-1 py-4 border border-line text-mist rounded-xl text-[10px] font-bold hover:bg-panel-2 ">Quay lại</button>
+                <button onClick={handleTechAnalysis} className="flex-[2] py-4 bg-brand-gradient text-white font-bold rounded-xl uppercase text-xs">AI Thiết kế Visual</button>
               </div>
             </div>
           )}
 
           {techStep === 3 && (
             <div className="space-y-4">
-               <label className="block text-[9px] font-bold text-white uppercase">Chọn Tech Concept</label>
+               <label className="block text-[9px] font-bold text-mist uppercase">Chọn Tech Concept</label>
                <div className="space-y-2 max-h-60 overflow-y-auto custom-scrollbar pr-1">
                  {suggestions.concepts.map((c, idx) => (
-                   <button key={idx} onClick={() => setSettings({...settings, concept: c.prompt})} className={`w-full text-left p-3 rounded-xl border transition-all ${settings.concept === c.prompt ? 'bg-[#1877F2] text-white border-[#1877F2]' : 'bg-[#242526] shadow-sm text-white border-[#3E4042] text-white hover:bg-[#3A3B3C]'}`}>
+                   <button key={idx} onClick={() => setSettings({...settings, concept: c.prompt})} className={`w-full text-left p-3 rounded-xl border transition-all ${settings.concept === c.prompt ? 'bg-brand text-white border-brand' : 'bg-panel-2 shadow-sm text-mist border-line text-mist hover:bg-panel-3'}`}>
                      <div className="font-bold text-[11px] mb-1">{c.title}</div>
                      <div className="text-[10px] leading-relaxed opacity-80 whitespace-pre-line">{c.prompt}</div>
                    </button>
                  ))}
                </div>
-               <div className="pt-4 border-t border-[#3E4042] space-y-2">
-                  <input type="text" placeholder="Tự nhập tech concept..." className="w-full bg-[#242526]  border border-[#3E4042] rounded-xl px-4 py-3 text-xs text-white outline-none focus:border-[#1877F2]" value={customConcept} onChange={e => setCustomConcept(e.target.value)} onKeyDown={e => e.key === 'Enter' && addCustomConceptToList()} />
-                  <button onClick={addCustomConceptToList} className="w-full py-2 bg-[#3A3B3C] rounded-lg text-white text-[10px] hover:bg-[#242526]/20">Thêm vào danh sách</button>
+               <div className="pt-4 border-t border-line space-y-2">
+                  <input type="text" placeholder="Tự nhập tech concept..." className="w-full bg-panel-2  border border-line rounded-xl px-4 py-3 text-xs text-mist outline-none focus:border-brand" value={customConcept} onChange={e => setCustomConcept(e.target.value)} onKeyDown={e => e.key === 'Enter' && addCustomConceptToList()} />
+                  <button onClick={addCustomConceptToList} className="w-full py-2 bg-panel-3 rounded-lg text-mist text-[10px] hover:bg-panel-3">Thêm vào danh sách</button>
                </div>
                <div className="flex gap-2">
-                 <button onClick={() => setTechStep(2)} className="flex-1 py-4 border border-[#3E4042] text-white rounded-xl text-[10px] font-bold hover:bg-[#242526] ">Quay lại</button>
-                 <button onClick={handleTechVisualSuggestion} className="flex-[2] py-4 bg-[#1877F2] text-white font-bold rounded-xl uppercase text-xs">Tiếp tục</button>
+                 <button onClick={() => setTechStep(2)} className="flex-1 py-4 border border-line text-mist rounded-xl text-[10px] font-bold hover:bg-panel-2 ">Quay lại</button>
+                 <button onClick={handleTechVisualSuggestion} className="flex-[2] py-4 bg-brand-gradient text-white font-bold rounded-xl uppercase text-xs">Tiếp tục</button>
                </div>
             </div>
           )}
@@ -1455,30 +1480,30 @@ const App: React.FC = () => {
           {techStep === 4 && (
             <div className="space-y-4">
               <div className="space-y-2">
-                 <label className="block text-[9px] font-bold text-white uppercase">Vị trí và tỷ lệ sản phẩm</label>
+                 <label className="block text-[9px] font-bold text-mist uppercase">Vị trí và tỷ lệ sản phẩm</label>
                  <textarea 
-                   className="w-full bg-[#242526]  border border-[#3E4042] rounded-xl p-3 text-xs text-white outline-none focus:border-[#1877F2] min-h-[80px] custom-scrollbar"
+                   className="w-full bg-panel-2  border border-line rounded-xl p-3 text-xs text-mist outline-none focus:border-brand min-h-[80px] custom-scrollbar"
                    value={settings.placement}
                    onChange={e => setSettings(prev => ({ ...prev, placement: e.target.value }))}
                    placeholder="Nhập vị trí và tỷ lệ sản phẩm..."
                  />
               </div>
 
-              <label className="block text-[9px] font-bold text-white uppercase">Visual Elements</label>
+              <label className="block text-[9px] font-bold text-mist uppercase">Visual Elements</label>
               <div className="flex flex-wrap gap-2 max-h-48 overflow-y-auto custom-scrollbar pr-1">
                 {suggestions.props.map(p => (
-                  <button key={p} onClick={() => toggleProp(p)} className={`px-3 py-2 rounded-lg border text-[9px] font-bold transition-all ${settings.props.some(i => i.name === p) ? 'bg-[#1877F2] text-white border-[#1877F2]' : 'bg-[#242526] shadow-sm text-white border-[#3E4042] text-white hover:text-white'}`}>{p}</button>
+                  <button key={p} onClick={() => toggleProp(p)} className={`px-3 py-2 rounded-lg border text-[9px] font-bold transition-all ${settings.props.some(i => i.name === p) ? 'bg-brand text-white border-brand' : 'bg-panel-2 shadow-sm text-mist border-line text-mist hover:text-mist'}`}>{p}</button>
                 ))}
               </div>
-              <div className="pt-4 border-t border-[#3E4042] space-y-2">
+              <div className="pt-4 border-t border-line space-y-2">
                  <div className="flex gap-2">
-                    <input type="text" placeholder="Thêm visual element..." className="flex-1 bg-[#242526]  border border-[#3E4042] rounded-xl px-4 text-xs text-white outline-none focus:border-[#1877F2]" value={customProp} onChange={e => setCustomProp(e.target.value)} onKeyDown={e => e.key === 'Enter' && addCustomPropToList()} />
-                    <button type="button" onClick={addCustomPropToList} className="px-5 bg-[#3A3B3C] rounded-xl text-white font-bold hover:bg-[#242526]/20 transition-all">+</button>
+                    <input type="text" placeholder="Thêm visual element..." className="flex-1 bg-panel-2  border border-line rounded-xl px-4 text-xs text-mist outline-none focus:border-brand" value={customProp} onChange={e => setCustomProp(e.target.value)} onKeyDown={e => e.key === 'Enter' && addCustomPropToList()} />
+                    <button type="button" onClick={addCustomPropToList} className="px-5 bg-panel-3 rounded-xl text-mist font-bold hover:bg-panel-3 transition-all">+</button>
                  </div>
               </div>
               <div className="flex gap-2">
-                <button onClick={() => setTechStep(3)} className="flex-1 py-4 border border-[#3E4042] text-white rounded-xl text-[10px] font-bold hover:bg-[#242526] ">Quay lại</button>
-                <button onClick={() => setTechStep(5)} className="flex-[2] py-4 bg-[#1877F2] text-white font-bold rounded-xl uppercase text-xs">Tiếp tục</button>
+                <button onClick={() => setTechStep(3)} className="flex-1 py-4 border border-line text-mist rounded-xl text-[10px] font-bold hover:bg-panel-2 ">Quay lại</button>
+                <button onClick={() => setTechStep(5)} className="flex-[2] py-4 bg-brand-gradient text-white font-bold rounded-xl uppercase text-xs">Tiếp tục</button>
               </div>
             </div>
           )}
@@ -1522,29 +1547,29 @@ const App: React.FC = () => {
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
         <div className="space-y-4">
           <div>
-            <label className="block text-[9px] font-bold text-white uppercase mb-2">Thông tin logo/hình ảnh</label>
+            <label className="block text-[9px] font-bold text-mist uppercase mb-2">Thông tin logo/hình ảnh</label>
             <div className="grid grid-cols-1 gap-2">
-              <input type="text" placeholder="Tên logo hoặc mô tả ngắn gọn..." className="col-span-1 bg-[#242526] border border-[#3E4042] rounded-xl px-4 py-3 text-sm text-white outline-none focus:border-[#1877F2] transition-colors" value={settings.productName} onChange={e => setSettings({...settings, productName: e.target.value})} />
+              <input type="text" placeholder="Tên logo hoặc mô tả ngắn gọn..." className="col-span-1 bg-panel-2 border border-line rounded-xl px-4 py-3 text-sm text-mist outline-none focus:border-brand transition-colors" value={settings.productName} onChange={e => setSettings({...settings, productName: e.target.value})} />
             </div>
           </div>
 
           <div>
-            <label className="block text-[9px] font-bold text-white uppercase mb-2">Yêu cầu chi tiết (Phong cách, Màu sắc...)</label>
+            <label className="block text-[9px] font-bold text-mist uppercase mb-2">Yêu cầu chi tiết (Phong cách, Màu sắc...)</label>
             <textarea
               placeholder="Ví dụ: Làm nét, đồ lại mượt mà thành dạng vector phẳng đen trắng, giữ nguyên bố cục..."
-              className="w-full bg-[#242526] border border-[#3E4042] rounded-xl px-4 py-3 text-sm text-white outline-none focus:border-[#1877F2] transition-colors resize-none h-20"
+              className="w-full bg-panel-2 border border-line rounded-xl px-4 py-3 text-sm text-mist outline-none focus:border-brand transition-colors resize-none h-20"
               value={settings.techDescription}
               onChange={e => setSettings({...settings, techDescription: e.target.value})}
             />
           </div>
 
           <div>
-             <label className="block text-[9px] font-bold text-white uppercase mb-2">Tỷ lệ khung hình</label>
-             <select className="w-full bg-[#242526] border border-[#3E4042] rounded-xl px-4 py-3 text-sm text-white outline-none focus:border-[#1877F2]" value={settings.aspectRatio} onChange={e => setSettings({...settings, aspectRatio: e.target.value as AspectRatio})}>
-                <option value="1:1" className="bg-[#242526]">1:1 Vuông</option>
-                <option value="4:3" className="bg-[#242526]">4:3</option>
-                <option value="3:4" className="bg-[#242526]">3:4</option>
-                <option value="16:9" className="bg-[#242526]">16:9 HD</option>
+             <label className="block text-[9px] font-bold text-mist uppercase mb-2">Tỷ lệ khung hình</label>
+             <select className="w-full bg-panel-2 border border-line rounded-xl px-4 py-3 text-sm text-mist outline-none focus:border-brand" value={settings.aspectRatio} onChange={e => setSettings({...settings, aspectRatio: e.target.value as AspectRatio})}>
+                <option value="1:1" className="bg-panel-2">1:1 Vuông</option>
+                <option value="4:3" className="bg-panel-2">4:3</option>
+                <option value="3:4" className="bg-panel-2">3:4</option>
+                <option value="16:9" className="bg-panel-2">16:9 HD</option>
              </select>
           </div>
 
@@ -1553,14 +1578,14 @@ const App: React.FC = () => {
 
         <div className="space-y-4">
           <div>
-            <label className="block text-[9px] font-bold text-white uppercase mb-2">Ảnh mờ / Logo cần làm nét</label>
-            <FileDropzone onFilesDrop={(f) => onImageUpload(f, 'reference')} onClick={() => refFileRef.current?.click()} className="h-48 bg-[#242526] border-2 border-dashed border-[#3E4042] rounded-xl flex items-center justify-center cursor-pointer overflow-hidden group relative hover:border-[#1877F2] transition-all">
+            <label className="block text-[9px] font-bold text-mist uppercase mb-2">Ảnh mờ / Logo cần làm nét</label>
+            <FileDropzone onFilesDrop={(f) => onImageUpload(f, 'reference')} onClick={() => refFileRef.current?.click()} className="h-48 bg-panel-2 border-2 border-dashed border-line rounded-xl flex items-center justify-center cursor-pointer overflow-hidden group relative hover:border-brand transition-all">
                {settings.referenceImage ? (
                  <>
                    <img src={settings.referenceImage} className="h-full w-full object-contain" referrerPolicy="no-referrer" />
-                   <div className="absolute inset-0 bg-[#242526] shadow-sm opacity-0 group-hover:opacity-100 transition-all flex items-center justify-center text-xs font-bold">Thay ảnh</div>
+                   <div className="absolute inset-0 bg-panel-2 shadow-sm opacity-0 group-hover:opacity-100 transition-all flex items-center justify-center text-xs font-bold">Thay ảnh</div>
                  </>
-               ) : <span className="text-white text-xs font-bold uppercase group-hover:text-[#1877F2]">+ Tải ảnh lên</span>}
+               ) : <span className="text-mist text-xs font-bold uppercase group-hover:text-brand">+ Tải ảnh lên</span>}
             </FileDropzone>
             <input type="file" hidden ref={refFileRef} accept="image/*" onChange={e => onImageUpload(e, 'reference')} />
           </div>
@@ -1568,7 +1593,7 @@ const App: React.FC = () => {
       </div>
 
       <div className="flex gap-2 pt-2">
-        <button disabled={appState !== AppState.READY} onClick={() => { if (!settings.referenceImage) { setAlertMessage("Vui lòng tải ảnh mờ / logo gốc cần làm nét trước khi tạo."); } else { startGeneration(); } }} className="w-full py-4 bg-[#1877F2] text-white font-bold rounded-xl uppercase text-xs shadow-lg hover:brightness-110 transition-all disabled:opacity-50 flex justify-center items-center gap-2">
+        <button disabled={appState !== AppState.READY} onClick={() => { if (!settings.referenceImage) { setAlertMessage("Vui lòng tải ảnh mờ / logo gốc cần làm nét trước khi tạo."); } else { startGeneration(); } }} className="w-full py-4 bg-brand-gradient text-white font-bold rounded-xl uppercase text-xs shadow-lg hover:brightness-110 transition-all disabled:opacity-50 flex justify-center items-center gap-2">
           {appState === AppState.GENERATING ? <Loader2 size={16} className="animate-spin" /> : null}
           Tạo ảnh sắc nét 4K
         </button>
@@ -1593,19 +1618,17 @@ const App: React.FC = () => {
 
   const renderBarcodeQrSidebar = () => (
     <div className="space-y-6">
-      <div className="bg-[#242526] p-6 rounded-2xl border border-[#3E4042]">
-        <h3 className="text-white font-bold text-lg mb-2">Tạo Mã Vạch & QR Code</h3>
-        <p className="text-gray-400 text-sm mb-4">
-          Sử dụng công cụ ở phần màn hình chính để tạo:
-        </p>
-        <ul className="space-y-3 text-sm text-gray-300">
-          <li className="flex items-center gap-2"><Check size={16} className="text-[#1877F2]"/> Code 128 (Ký tự + Số)</li>
-          <li className="flex items-center gap-2"><Check size={16} className="text-[#1877F2]"/> EAN-13 & EAN-14</li>
-          <li className="flex items-center gap-2"><Check size={16} className="text-[#1877F2]"/> QR Code chuẩn Vector</li>
+      <div className="bg-panel p-6 rounded-[24px] border border-line shadow-card">
+        <h3 className="text-mist font-display font-bold text-lg mb-3">Tạo Mã Vạch & QR Code</h3>
+        <MonkeySay pose="hello" text="Sử dụng công cụ ở phần màn hình chính để tạo:" className="mb-4" />
+        <ul className="space-y-3 text-sm text-mist-2">
+          <li className="flex items-center gap-2"><Check size={16} className="text-brand"/> Code 128 (Ký tự + Số)</li>
+          <li className="flex items-center gap-2"><Check size={16} className="text-brand"/> EAN-13 & EAN-14</li>
+          <li className="flex items-center gap-2"><Check size={16} className="text-brand"/> QR Code chuẩn Vector</li>
         </ul>
       </div>
       <div className="flex gap-2 mb-4">
-        <button onClick={() => setCurrentStep(1)} className="w-full py-4 border border-[#3E4042] text-white rounded-xl text-[10px] font-bold hover:bg-[#242526]">Quay lại Menu</button>
+        <button onClick={() => setCurrentStep(1)} className="w-full py-4 border border-line text-mist rounded-xl text-[10px] font-bold hover:bg-panel-2">Quay lại Menu</button>
       </div>
     </div>
   );
@@ -1613,23 +1636,22 @@ const App: React.FC = () => {
   
   const renderTranslatePackagingSidebar = () => (
     <div className="space-y-6">
-      <div className="bg-[#242526] p-6 rounded-2xl border border-[#3E4042]">
-        <h3 className="text-white font-bold text-lg mb-2">Dịch bao bì tự động</h3>
-        <p className="text-gray-400 text-sm mb-4">
-          Công cụ tạo ảnh: AI sẽ tạo lại (recreate) bức ảnh thiết kế của bạn với toàn bộ nội dung tiếng Anh được dịch sang tiếng Việt.
-        </p>
+      <div className="bg-panel p-6 rounded-[24px] border border-line shadow-card">
+        <h3 className="text-mist font-display font-bold text-lg mb-3">Dịch bao bì tự động</h3>
+        <MonkeySay
+          pose="hello"
+          text="Công cụ tạo ảnh: AI sẽ tạo lại (recreate) bức ảnh thiết kế của bạn với toàn bộ nội dung tiếng Anh được dịch sang tiếng Việt."
+        />
       </div>
     </div>
   );
 
   const renderPackagingCheckSidebar = () => (
     <div className="space-y-6">
-      <div className="bg-[#242526] p-6 rounded-2xl border border-[#3E4042]">
-        <h3 className="text-white font-bold text-lg mb-2">Kiểm tra Bao Bì</h3>
-        <p className="text-gray-400 text-sm mb-4">
-          Sử dụng phần màn hình chính để:
-        </p>
-        <ul className="text-gray-400 text-sm space-y-2 list-disc pl-4">
+      <div className="bg-panel p-6 rounded-[24px] border border-line shadow-card">
+        <h3 className="text-mist font-display font-bold text-lg mb-3">Kiểm tra Bao Bì</h3>
+        <MonkeySay pose="hello" text="Sử dụng phần màn hình chính để:" className="mb-4" />
+        <ul className="text-mist-2 text-sm space-y-2 list-disc pl-4">
           <li>Tải lên dữ liệu chuẩn từ file Excel.</li>
           <li>Xem và chỉnh sửa các thông số chuẩn.</li>
           <li>Tải lên file thiết kế dạng ảnh.</li>
@@ -1652,7 +1674,7 @@ const App: React.FC = () => {
          <div className="mb-8 flex items-center justify-between">
            <button 
              onClick={resetMode} 
-             className="flex items-center gap-2 text-[10px] font-bold uppercase text-white hover:text-[#1877F2] transition-colors group"
+             className="flex items-center gap-2 text-[10px] font-bold uppercase text-mist hover:text-brand transition-colors group"
            >
              <ArrowLeft size={14} className="group-hover:-translate-x-1 transition-transform" /> 
              Quay lại Menu chính
@@ -1662,7 +1684,7 @@ const App: React.FC = () => {
              <button 
                onClick={undoSettings} 
                disabled={!canUndo}
-               className="p-1.5 rounded-lg bg-[#242526]  border border-[#3E4042] text-white hover:text-white hover:bg-[#3A3B3C] disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+               className="p-1.5 rounded-lg bg-panel-2  border border-line text-mist hover:text-mist hover:bg-panel-3 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
                title="Hoàn tác (Undo)"
              >
                <Undo2 size={14} />
@@ -1670,7 +1692,7 @@ const App: React.FC = () => {
              <button 
                onClick={redoSettings} 
                disabled={!canRedo}
-               className="p-1.5 rounded-lg bg-[#242526]  border border-[#3E4042] text-white hover:text-white hover:bg-[#3A3B3C] disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+               className="p-1.5 rounded-lg bg-panel-2  border border-line text-mist hover:text-mist hover:bg-panel-3 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
                title="Làm lại (Redo)"
              >
                <Redo2 size={14} />
@@ -1865,42 +1887,42 @@ const App: React.FC = () => {
 
   const renderCameraSettings = (onBack: () => void) => (
     <div className="space-y-5">
-      <div className="bg-[#242526]  rounded-xl p-4 space-y-4 border border-[#3E4042]">
+      <div className="bg-panel-2  rounded-xl p-4 space-y-4 border border-line">
          <div className="space-y-2">
-            <div className="flex justify-between text-[9px] font-bold text-white uppercase"><span>Góc chụp</span><span className="text-[#caf0f8]">{settings.camera.angle}°</span></div>
-            <input type="range" min="-15" max="90" step="5" className="w-full h-1 bg-[#3A3B3C] rounded-lg appearance-none cursor-pointer" value={settings.camera.angle} onChange={e => setSettings({...settings, camera: {...settings.camera, angle: parseInt(e.target.value)}})} />
+            <div className="flex justify-between text-[9px] font-bold text-mist uppercase"><span>Góc chụp</span><span className="text-brand">{settings.camera.angle}°</span></div>
+            <input type="range" min="-15" max="90" step="5" className="w-full h-1 bg-panel-3 rounded-lg appearance-none cursor-pointer" value={settings.camera.angle} onChange={e => setSettings({...settings, camera: {...settings.camera, angle: parseInt(e.target.value)}})} />
          </div>
          <div className="space-y-2">
-            <div className="flex justify-between text-[9px] font-bold text-white uppercase"><span>Tiêu cự</span><span className="text-[#caf0f8]">{settings.camera.focalLength}mm</span></div>
-            <input type="range" min="12" max="200" step="1" className="w-full h-1 bg-[#3A3B3C] rounded-lg appearance-none cursor-pointer" value={settings.camera.focalLength} onChange={e => setSettings({...settings, camera: {...settings.camera, focalLength: parseInt(e.target.value)}})} />
+            <div className="flex justify-between text-[9px] font-bold text-mist uppercase"><span>Tiêu cự</span><span className="text-brand">{settings.camera.focalLength}mm</span></div>
+            <input type="range" min="12" max="200" step="1" className="w-full h-1 bg-panel-3 rounded-lg appearance-none cursor-pointer" value={settings.camera.focalLength} onChange={e => setSettings({...settings, camera: {...settings.camera, focalLength: parseInt(e.target.value)}})} />
          </div>
          <div className="grid grid-cols-2 gap-3">
            <div>
-              <label className="block text-[8px] font-bold text-white uppercase mb-1">Khẩu độ</label>
-              <select className="w-full bg-[#242526]  border border-[#3E4042] rounded-lg p-2 text-[10px] text-white outline-none focus:border-[#caf0f8]" value={settings.camera.aperture} onChange={e => setSettings({...settings, camera: {...settings.camera, aperture: e.target.value}})}>
-                {CAMERA_APERTURES.map(a => <option key={a} value={a} className="bg-[#242526]">{a}</option>)}
+              <label className="block text-[8px] font-bold text-mist uppercase mb-1">Khẩu độ</label>
+              <select className="w-full bg-panel-2  border border-line rounded-lg p-2 text-[10px] text-mist outline-none focus:border-brand" value={settings.camera.aperture} onChange={e => setSettings({...settings, camera: {...settings.camera, aperture: e.target.value}})}>
+                {CAMERA_APERTURES.map(a => <option key={a} value={a} className="bg-panel-2">{a}</option>)}
               </select>
            </div>
            <div>
-              <label className="block text-[8px] font-bold text-white uppercase mb-1">ISO</label>
-              <select className="w-full bg-[#242526]  border border-[#3E4042] rounded-lg p-2 text-[10px] text-white outline-none focus:border-[#caf0f8]" value={settings.camera.iso} onChange={e => setSettings({...settings, camera: {...settings.camera, iso: e.target.value}})}>
-                {CAMERA_ISO.map(i => <option key={i} value={i} className="bg-[#242526]">{i}</option>)}
+              <label className="block text-[8px] font-bold text-mist uppercase mb-1">ISO</label>
+              <select className="w-full bg-panel-2  border border-line rounded-lg p-2 text-[10px] text-mist outline-none focus:border-brand" value={settings.camera.iso} onChange={e => setSettings({...settings, camera: {...settings.camera, iso: e.target.value}})}>
+                {CAMERA_ISO.map(i => <option key={i} value={i} className="bg-panel-2">{i}</option>)}
               </select>
            </div>
          </div>
       </div>
       <div className="grid grid-cols-1 gap-3">
         <div>
-           <label className="block text-[9px] font-bold text-white uppercase mb-1">Tỷ lệ</label>
-           <select className="w-full bg-[#242526]  border border-[#3E4042] rounded-lg p-2 text-[10px] text-white outline-none" value={settings.aspectRatio} onChange={e => setSettings({...settings, aspectRatio: e.target.value as AspectRatio})}>
-              <option value="1:1" className="bg-[#242526]">1:1 Vuông</option><option value="16:9" className="bg-[#242526]">16:9 HD</option><option value="9:16" className="bg-[#242526]">9:16</option><option value="4:3" className="bg-[#242526]">4:3</option><option value="3:4" className="bg-[#242526]">3:4</option><option value="1:4" className="bg-[#242526]">1:4</option><option value="4:1" className="bg-[#242526]">4:1</option>
+           <label className="block text-[9px] font-bold text-mist uppercase mb-1">Tỷ lệ</label>
+           <select className="w-full bg-panel-2  border border-line rounded-lg p-2 text-[10px] text-mist outline-none" value={settings.aspectRatio} onChange={e => setSettings({...settings, aspectRatio: e.target.value as AspectRatio})}>
+              <option value="1:1" className="bg-panel-2">1:1 Vuông</option><option value="16:9" className="bg-panel-2">16:9 HD</option><option value="9:16" className="bg-panel-2">9:16</option><option value="4:3" className="bg-panel-2">4:3</option><option value="3:4" className="bg-panel-2">3:4</option><option value="1:4" className="bg-panel-2">1:4</option><option value="4:1" className="bg-panel-2">4:1</option>
            </select>
         </div>
       </div>
       {renderModelSelection()}
       <div className="flex gap-2">
-        <button onClick={onBack} className="flex-1 py-4 border border-[#3E4042] text-white rounded-xl uppercase text-[10px] font-bold">Quay lại</button>
-        <button onClick={() => startGeneration()} className="flex-[2] bg-[#1877F2] text-white font-bold py-4 rounded-xl uppercase text-[12px] shadow-xl">Tạo ảnh</button>
+        <button onClick={onBack} className="flex-1 py-4 border border-line text-mist rounded-xl uppercase text-[10px] font-bold">Quay lại</button>
+        <button onClick={() => startGeneration()} className="flex-[2] bg-brand-gradient text-white font-bold py-4 rounded-xl uppercase text-[12px] shadow-xl">Tạo ảnh</button>
       </div>
     </div>
   );
@@ -1917,8 +1939,7 @@ const App: React.FC = () => {
     return code ? `${code}.png` : `elmich-ai-${image.id}.png`;
   };
 
-  const handleDownload = (e: React.MouseEvent, image: GeneratedImage) => {
-    e.preventDefault();
+  const handleDownload = (image: GeneratedImage) => {
     setAskFeedbackImage(image);
     
     // Convert base64 to blob to prevent URI length limits in browsers for 4K images
@@ -1954,6 +1975,69 @@ const App: React.FC = () => {
     return cost;
   };
 
+  // ── Giai đoạn 2b: thao tác trên thẻ kết quả (ResultCard) ──────────────
+  // Ghim tối đa 2 bản để so sánh; ghim bản thứ 3 sẽ thay bản ghim cũ nhất.
+  const togglePinResult = (image: GeneratedImage) => {
+    setPinnedResultIds(prev =>
+      prev.includes(image.id)
+        ? prev.filter(id => id !== image.id)
+        : [...prev.slice(-1), image.id]
+    );
+  };
+
+  // "Thêm biến thể kiểu này": tạo lại bằng ĐÚNG cài đặt đã lưu trong chính
+  // bản đó (startGeneration nhận overrideSettings — cài đặt của bản thắng
+  // mọi trường đang có trong form).
+  const handleMoreLikeThis = (image: GeneratedImage) => {
+    startGeneration({ ...image.settings });
+  };
+
+  // "Dùng lại cài đặt": nạp lại toàn bộ cài đặt của bản vào đúng workflow
+  // của nó để sửa tiếp.
+  const handleReuseResultSettings = (image: GeneratedImage) => {
+    if (image.settings.visualStyle !== settings.visualStyle) {
+      handleSelectTool(image.settings.visualStyle);
+    }
+    setSettings({ ...image.settings });
+    setActiveImage(image);
+  };
+
+  // "Mở lại để sửa tiếp" từ Lịch sử dùng chung: Lịch sử chỉ lưu metadata
+  // (không lưu trọn GenerationSettings) nên khôi phục ở mức: đúng công cụ +
+  // tên/mã SP + tỉ lệ + kích thước + prompt làm concept; nếu bản ghi còn
+  // link ảnh thì đưa ảnh đó vào gallery làm activeImage để dùng tiếp tính
+  // năng "Chỉnh sửa ảnh với AI" sẵn có.
+  const handleRestoreFromHistory = (record: ImageHistoryRecord) => {
+    const style = (record.visualStyle || 'CONCEPT') as VisualStyle;
+    handleSelectTool(style);
+    const restoredSettings: GenerationSettings = {
+      ...settings,
+      visualStyle: style,
+      productName: record.productName ?? settings.productName,
+      productCode: record.productCode ?? settings.productCode,
+      aspectRatio: (record.aspectRatio as AspectRatio) || settings.aspectRatio,
+      imageSize: (record.imageSize as ImageSize) || settings.imageSize,
+      concept: record.prompt ?? settings.concept,
+    };
+    setSettings(restoredSettings);
+    if (record.imageUrl) {
+      const restoredImage: GeneratedImage = {
+        id: record.id,
+        url: record.imageUrl,
+        prompt: record.prompt || '',
+        timestamp: record.timestamp,
+        settings: restoredSettings,
+        variant: record.variant || 1,
+      };
+      setGallery(prev => (prev.some(g => g.id === restoredImage.id) ? prev : [restoredImage, ...prev]));
+      setActiveImage(restoredImage);
+    }
+    if (record.rating === 'good') {
+      setRatedGoodIds(prev => (prev.includes(record.id) ? prev : [...prev, record.id]));
+    }
+    setViewMode('studio');
+  };
+
   const handleDeleteSession = (sessionId: string, e: React.MouseEvent) => {
     e.stopPropagation();
     setChatSessions(prev => prev.filter(s => s.id !== sessionId));
@@ -1984,8 +2068,18 @@ const App: React.FC = () => {
   const isSpecialFullFeedStyle = settings.visualStyle === 'BARCODE_QR_GENERATOR' || settings.visualStyle === 'TRANSLATE_PACKAGING' || settings.visualStyle === 'PACKAGING_CHECK';
   const showResultSection = isSpecialFullFeedStyle || !!activeImage;
 
+  // Dòng kết quả (giai đoạn 2b): các ảnh của ĐÚNG workflow đang mở trong
+  // phiên này, mới nhất trước, hiển thị bằng ResultCard. GalleryRail ở chân
+  // trang vẫn là nơi xem toàn bộ gallery.
+  const streamImages = gallery
+    .filter(g => g.settings?.visualStyle === (activeImage?.settings?.visualStyle ?? settings.visualStyle))
+    .slice(0, 10);
+  const pinnedImages = pinnedResultIds
+    .map(id => gallery.find(g => g.id === id))
+    .filter((g): g is GeneratedImage => !!g);
+
   return (
-    <div className="min-h-screen bg-ink text-mist font-sans flex flex-col relative animate-fade-in">
+    <div className="min-h-screen bg-cosmic text-mist font-sans flex flex-col relative animate-fade-in">
       {/* Nút Handbook nổi nhỏ gọn — thay cho Header đã ẩn, không chiếm chỗ
           như 1 thanh header đầy đủ. */}
       <button
@@ -2031,16 +2125,16 @@ const App: React.FC = () => {
 
       <AnimatePresence>
         {alertMessage && (
-          <motion.div initial={{ opacity: 0, y: -20, x: '-50%' }} animate={{ opacity: 1, y: 0, x: '-50%' }} exit={{ opacity: 0, y: -20, x: '-50%' }} className="fixed top-16 left-1/2 z-[100] bg-gray-900 border border-gray-700 text-white font-semibold px-6 py-4 rounded-xl shadow-2xl flex items-center gap-4 min-w-[300px] justify-between">
+          <motion.div initial={{ opacity: 0, y: -20, x: '-50%' }} animate={{ opacity: 1, y: 0, x: '-50%' }} exit={{ opacity: 0, y: -20, x: '-50%' }} className="fixed top-16 left-1/2 z-[100] bg-panel border border-line text-mist font-semibold px-6 py-4 rounded-[20px] shadow-pop flex items-center gap-4 min-w-[300px] justify-between">
              <span className="text-[14px] leading-snug">{alertMessage}</span>
-             <button onClick={() => setAlertMessage(null)} className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-800 transition-colors shrink-0 text-gray-400 hover:text-white"><X size={16} /></button>
+             <button onClick={() => setAlertMessage(null)} className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-panel-3 transition-colors shrink-0 text-mist-3 hover:text-mist"><X size={16} /></button>
           </motion.div>
         )}
       </AnimatePresence>
       
 
       {viewMode === 'studio' ? (
-      <main className="flex-1 flex flex-col max-w-[1920px] mx-auto w-full relative xl:h-screen bg-ink xl:bg-panel-2 xl:py-0">
+      <main className="flex-1 flex flex-col max-w-[1920px] mx-auto w-full relative xl:h-screen bg-transparent xl:bg-panel-2 xl:py-0">
         {currentStep === 1 ? (
           <AppHomeScreen
             tools={APP_TOOLS}
@@ -2065,15 +2159,15 @@ const App: React.FC = () => {
         <div className="flex-1 flex flex-col xl:flex-row overflow-hidden min-h-0">
         {/* Left Sidebar Layout */}
         {settings.visualStyle !== 'PACKAGING_CHECK' && (
-        <aside className={`w-full ${showResultSection ? 'xl:w-[480px] shrink-0 xl:border-r xl:border-[#3E4042]' : 'xl:flex-1'} xl:h-full xl:overflow-y-auto custom-scrollbar px-2 mb-8 xl:mb-0 xl:pt-4 bg-[#242526] xl:bg-transparent flex flex-col`}>
+        <aside className={`w-full ${showResultSection ? 'xl:w-[480px] shrink-0 xl:border-r xl:border-line' : 'xl:flex-1'} xl:h-full xl:overflow-y-auto custom-scrollbar px-2 mb-8 xl:mb-0 xl:pt-4 bg-panel-2 xl:bg-transparent flex flex-col`}>
           <div className="space-y-1">
-             <button className="w-full flex items-center gap-3 p-2 rounded-lg hover:bg-[#3A3B3C] text-left transition-colors" onClick={() => setCurrentStep(1)}>
-                <div className="w-9 h-9 rounded-full bg-[#1877F2] text-white flex items-center justify-center font-bold">AE</div>
-                <span className="font-semibold text-[15px] text-white">Ai Image Elmich</span>
+             <button className="w-full flex items-center gap-3 p-2 rounded-lg hover:bg-panel-3 text-left transition-colors" onClick={() => setCurrentStep(1)}>
+                <div className="w-9 h-9 rounded-full bg-brand-gradient text-white flex items-center justify-center font-bold">AE</div>
+                <span className="font-semibold text-[15px] text-mist">Ai Image Elmich</span>
              </button>
           </div>
-          <div className="mt-4 border-t border-[#3E4042] pt-4 px-2">
-            <h3 className="text-white font-semibold text-[17px] mb-2 px-2">Công cụ</h3>
+          <div className="mt-4 border-t border-line pt-4 px-2">
+            <h3 className="text-mist font-semibold text-[17px] mb-2 px-2">Công cụ</h3>
             {renderSidebar()}
           </div>
         
@@ -2084,20 +2178,20 @@ const App: React.FC = () => {
 
         {/* Center Feed Layout */}
         {showResultSection && (
-        <section className={`flex-1 w-full mx-auto px-0 sm:px-4 flex flex-col gap-4 pb-20 mt-4 xl:mt-0 xl:h-full xl:overflow-y-auto custom-scrollbar xl:pt-4 bg-ink xl:bg-transparent ${settings.visualStyle === 'PACKAGING_CHECK' ? 'max-w-[1400px]' : 'max-w-[1000px]'}`}>
+        <section className={`flex-1 w-full mx-auto px-0 sm:px-4 flex flex-col gap-4 pb-20 mt-4 xl:mt-0 xl:h-full xl:overflow-y-auto custom-scrollbar xl:pt-4 bg-transparent ${settings.visualStyle === 'PACKAGING_CHECK' ? 'max-w-[1400px]' : 'max-w-[1000px]'}`}>
 
           {settings.visualStyle === 'BARCODE_QR_GENERATOR' ? (
             <BarcodeGenerator />
           ) : settings.visualStyle === 'TRANSLATE_PACKAGING' ? (
-            <div className="bg-[#242526] rounded-lg shadow-[0_1px_2px_rgba(0,0,0,0.2)] xl:shadow-none xl:border xl:border-[#3E4042] p-6">
-               <TranslatePackagingWorkflow 
-                 onBackToMenu={() => setCurrentStep(1)} 
-                 setAlertMessage={setAlertMessage} 
+            <div>
+               <TranslatePackagingWorkflow
+                 onBackToMenu={() => setCurrentStep(1)}
+                 setAlertMessage={setAlertMessage}
                />
             </div>
           ) : settings.visualStyle === 'PACKAGING_CHECK' ? (
-            <div className="bg-[#242526] rounded-lg shadow-[0_1px_2px_rgba(0,0,0,0.2)] xl:shadow-none xl:border xl:border-[#3E4042] p-6">
-               <PackagingCheckWorkflow 
+            <div>
+               <PackagingCheckWorkflow
                  onBackToMenu={() => setCurrentStep(1)} 
                  appState={appState} 
                  setAppState={setAppState} 
@@ -2105,102 +2199,153 @@ const App: React.FC = () => {
                  setAlertMessage={setAlertMessage} 
                />
             </div>
-          ) : activeImage ? (
-            // Chỉ hiện panel này khi đã có kết quả (activeImage) — trước đó
-            // (đang điền form/thiết lập) không hiện gì ở cột này nữa.
-            <div className="bg-[#242526] rounded-lg shadow-[0_1px_2px_rgba(0,0,0,0.2)] xl:shadow-none xl:border xl:border-[#3E4042]">
-               <div className="border-b border-[#3E4042] p-4 font-semibold text-[17px] text-white flex justify-between items-center">
-                   Trạng thái làm việc
-               </div>
-               {/* Feed / Main Image section */}
-                <div className="flex flex-col">
-                  <div className="flex items-center justify-between p-4 px-4">
-                     <div className="flex items-center gap-2">
-                        <div className="w-10 h-10 rounded-full bg-[#1877F2] text-white flex items-center justify-center font-bold">AE</div>
-                        <div>
-                          <p className="font-semibold text-[15px] text-white">{activeImage.settings.productName || 'Ai Image Elmich'} <span className="font-normal text-white text-[13px]">đã tạo ảnh mới.</span></p>
-                          <p className="text-[13px] text-white">Phiên bản 0{activeImage.variant} • Chi phí ${calculateCost(activeImage).toFixed(3)}</p>
-                        </div>
-                     </div>
-                  </div>
-                  <div className="p-4 pt-0">
-     <p className="font-semibold text-[15px] text-white mb-2">{activeImage.settings.conceptTitle || activeImage.settings.techTitle || (activeImage.settings.concept ? `Yêu cầu: ${activeImage.settings.concept.substring(0, 100)}...` : `Chế độ: ${activeImage.settings.visualStyle}`)}</p>
-     <details className="bg-[#18191A] p-3 rounded-lg border border-[#3E4042] group cursor-pointer marker:content-[''] outline-none">
-       <summary className="text-[11px] font-bold text-white outline-none uppercase flex items-center justify-between select-none">
-         <span>Hiện prompt</span>
-         <ChevronDown size={14} className="group-open:rotate-180 transition-transform" />
-       </summary>
-       <div className="mt-2 pt-2 border-t border-[#3E4042] cursor-text">
-         <p className="text-[13px] text-white whitespace-pre-wrap font-mono leading-relaxed">{activeImage.prompt}</p>
-       </div>
-     </details>
-  </div>
-                  <div className="bg-[#3A3B3C] w-full relative">
-                     <img src={activeImage.url} alt="Generated" className="w-full max-h-[70vh] object-contain block mx-auto" />
-                  </div>
-                  <div className="px-4 py-3 flex items-center justify-between border-b border-[#3E4042]">
-                     <div className="flex items-center gap-1 text-white text-[15px]">
-                       <div className="w-5 h-5 rounded-full bg-[#1877F2] flex items-center justify-center shadow-sm">
-                          <Check size={12} className="text-white" />
-                       </div>
-                       Tạo thành công
-                     </div>
-                  </div>
-                  <div className="flex px-2 py-1 border-b border-[#3E4042]">
-                     <a href="#" onClick={(e) => handleDownload(e, activeImage)} className="flex-1 flex gap-2 items-center justify-center py-2 text-white font-semibold text-[15px] hover:bg-[#18191A] rounded-md mx-1 transition-colors">
-                        <Download size={20} /> Tải xuống
-                     </a>
-                     <button onClick={handleStartNewSession} className="flex-1 flex gap-2 items-center justify-center py-2 text-white font-semibold text-[15px] hover:bg-[#18191A] rounded-md mx-1 transition-colors">
-                        <Plus size={20} /> Tạo ảnh khác
-                     </button>
-                  </div>
-                  
-                  {/* Edit AI Image Section inside the post (comments area) */}
-                  <div className="p-4 bg-[#18191A] rounded-b-lg flex flex-col gap-3">
-                    <p className="font-semibold text-[13px] text-white">Chỉnh sửa ảnh với AI</p>
-                    <div className="flex flex-col sm:flex-row gap-2">
-                       <select
-                         value={editQuality}
-                         onChange={e => setEditQuality(e.target.value as ImageSize)}
-                         disabled={isEditingImage}
-                         className="flex-1 bg-[#242526] border border-[#3E4042] rounded-lg px-3 py-2 text-[14px] outline-none focus:border-[#1877F2]"
-                       >
-                         <option value="1K">1K Standard</option>
-                         <option value="2K">2K Pro</option>
-                         <option value="4K">4K Ultra</option>
-                       </select>
-                       <select
-                         value={editModel}
-                         onChange={e => setEditModel(e.target.value as ImageModelTier)}
-                         disabled={isEditingImage}
-                         className="flex-1 bg-[#242526] border border-[#3E4042] rounded-lg px-3 py-2 text-[14px] outline-none focus:border-[#1877F2]"
-                       >
-                         <option value="FLASH">Flash (nhanh, rẻ)</option>
-                         <option value="PRO">Pro (chất lượng cao)</option>
-                       </select>
-                    </div>
+          ) : (
+            <div className="relative flex flex-col gap-4">
+              <ConfettiBurst burstKey={confettiKey} />
 
-                    <div className="mb-2">
-                        <FileDropzone onFilesDrop={(f) => onImageUpload(f, 'edit_reference')} onClick={() => editRefFileRef.current?.click()} className="h-20 w-full bg-[#242526] border-2 border-dashed border-[#3E4042] rounded-xl flex items-center justify-center cursor-pointer overflow-hidden group relative hover:border-[#1877F2] transition-all">
-                           {editReferenceImage ? (
-                             <>
-                               <img src={editReferenceImage} className="h-full w-full object-contain" referrerPolicy="no-referrer" />
-                               <div className="absolute inset-0 bg-[#242526]/80 opacity-0 group-hover:opacity-100 transition-all flex items-center justify-center text-xs font-bold text-white z-10">Thay ảnh đính kèm</div>
-                               <button onClick={(e) => { e.stopPropagation(); setEditReferenceImage(null); }} className="absolute top-1 right-1 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center z-20 hover:bg-red-600">×</button>
-                             </>
-                           ) : <span className="text-white text-xs font-bold uppercase group-hover:text-[#1877F2]">+ Tải ảnh tham chiếu (Tùy chọn)</span>}
-                        </FileDropzone>
-                        <input type="file" hidden ref={editRefFileRef} accept="image/*" onChange={e => onImageUpload(e, 'edit_reference')} />
-                    </div>
+              {/* Khỉ cheer chúc mừng khi job xong / được chấm "Rất tốt!" */}
+              {celebration && (
+                <div className="flex items-center gap-3 bg-panel border border-line rounded-[24px] shadow-card px-4 py-3 animate-rise">
+                  <Mascot pose={celebrationPose} size={52} />
+                  <p className="text-sm text-mist leading-relaxed">
+                    <span className="font-display font-bold">iOhk: </span>
+                    {celebration}
+                  </p>
+                </div>
+              )}
 
-                    <textarea value={editPrompt} onChange={e => setEditPrompt(e.target.value)} disabled={isEditingImage} placeholder="Viết yêu cầu chỉnh sửa..." className="w-full bg-[#242526] border border-[#3E4042] rounded-lg px-3 py-2 text-[14px] outline-none focus:border-[#1877F2] resize-none h-16" />
-                    <button onClick={handleEditImage} disabled={!editPrompt.trim() || isEditingImage} className="w-full py-2 bg-[#1877F2] text-white font-semibold rounded-lg hover:bg-[#166FE5] disabled:opacity-50">
-                       {isEditingImage ? 'Đang xử lý...' : 'Chỉnh sửa'}
+              {/* Khu so sánh 2 bản đã ghim — cạnh nhau, mobile xếp dọc */}
+              {pinnedImages.length === 2 && (
+                <div className="bg-panel border border-line rounded-[24px] shadow-card overflow-hidden">
+                  <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-line">
+                    <span className="spec-label is-brand">So sánh 2 bản đã ghim</span>
+                    <button
+                      type="button"
+                      onClick={() => setPinnedResultIds([])}
+                      className="text-[11px] font-bold text-mist-2 hover:text-mist px-3 py-1.5 rounded-full border border-line bg-panel-2 transition-colors cursor-pointer"
+                    >
+                      Bỏ ghim cả hai
                     </button>
                   </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2">
+                    {pinnedImages.map(img => (
+                      <figure key={img.id} className="min-w-0">
+                        <img
+                          src={img.url}
+                          alt={`Bản V${img.variant}`}
+                          className="w-full max-h-[420px] object-contain bg-ink-deep"
+                          referrerPolicy="no-referrer"
+                        />
+                        <figcaption className="spec-label px-3 py-2">
+                          V{img.variant} · {img.settings.imageModel} · {img.settings.imageSize}
+                        </figcaption>
+                      </figure>
+                    ))}
+                  </div>
                 </div>
-          </div>
-          ) : null}
+              )}
+
+              {/* Thẻ đang tạo — shimmer + khỉ camera, không khóa màn hình */}
+              {appState === AppState.GENERATING && (
+                <ResultCard version={(streamImages[0]?.variant ?? 0) + 1} isGenerating />
+              )}
+
+              {streamImages.map(img => (
+                <React.Fragment key={img.id}>
+                  <ResultCard
+                    imageUrl={img.url}
+                    version={img.variant}
+                    modelLabel={`${img.settings.imageModel} · ${img.settings.imageSize} · $${calculateCost(img).toFixed(3)}`}
+                    createdAt={img.timestamp}
+                    isRated={ratedGoodIds.includes(img.id)}
+                    isPinned={pinnedResultIds.includes(img.id)}
+                    onDownload={() => handleDownload(img)}
+                    onRate={() => setAskFeedbackImage(img)}
+                    onTogglePin={() => togglePinResult(img)}
+                    onReuseSettings={() => handleReuseResultSettings(img)}
+                    onMoreLikeThis={() => handleMoreLikeThis(img)}
+                    onView={() => setActiveImage(img)}
+                  />
+                  {activeImage?.id === img.id && (
+                    <>
+                      <div className="bg-panel border border-line rounded-[24px] shadow-card p-4 flex flex-col gap-3">
+                        <div className="flex items-start justify-between gap-3 flex-wrap">
+                          <div className="min-w-0">
+                            <p className="font-display font-bold text-base text-mist">
+                              {activeImage.settings.conceptTitle || activeImage.settings.techTitle || activeImage.settings.productName || 'Ảnh vừa tạo'}
+                            </p>
+                            <p className="spec-label mt-1">
+                              {activeImage.settings.productName || 'Ai Image Elmich'} · Phiên bản {activeImage.variant}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={handleStartNewSession}
+                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-line bg-panel-2 text-mist text-xs font-bold hover:bg-panel-3 transition-colors cursor-pointer"
+                          >
+                            <Plus size={14} /> Tạo ảnh khác
+                          </button>
+                        </div>
+                        <details className="bg-ink-deep p-3 rounded-2xl border border-line group cursor-pointer marker:content-[''] outline-none">
+                          <summary className="text-[11px] font-bold text-mist outline-none uppercase flex items-center justify-between select-none">
+                            <span>Hiện prompt</span>
+                            <ChevronDown size={14} className="group-open:rotate-180 transition-transform" />
+                          </summary>
+                          <div className="mt-2 pt-2 border-t border-line cursor-text">
+                            <p className="text-[13px] text-mist whitespace-pre-wrap font-mono leading-relaxed">{activeImage.prompt}</p>
+                          </div>
+                        </details>
+                      </div>
+
+{/* Edit AI Image Section inside the post (comments area) */}
+            <div className="bg-panel border border-line rounded-[24px] shadow-card p-4 flex flex-col gap-3">
+              <p className="font-semibold text-[13px] text-mist">Chỉnh sửa ảnh với AI</p>
+              <div className="flex flex-col sm:flex-row gap-2">
+                 <select
+                   value={editQuality}
+                   onChange={e => setEditQuality(e.target.value as ImageSize)}
+                   disabled={isEditingImage}
+                   className="flex-1 bg-panel-2 border border-line rounded-lg px-3 py-2 text-[14px] outline-none focus:border-brand"
+                 >
+                   <option value="1K">1K Standard</option>
+                   <option value="2K">2K Pro</option>
+                   <option value="4K">4K Ultra</option>
+                 </select>
+                 <select
+                   value={editModel}
+                   onChange={e => setEditModel(e.target.value as ImageModelTier)}
+                   disabled={isEditingImage}
+                   className="flex-1 bg-panel-2 border border-line rounded-lg px-3 py-2 text-[14px] outline-none focus:border-brand"
+                 >
+                   <option value="FLASH">Flash (nhanh, rẻ)</option>
+                   <option value="PRO">Pro (chất lượng cao)</option>
+                 </select>
+              </div>
+
+              <div className="mb-2">
+                  <FileDropzone onFilesDrop={(f) => onImageUpload(f, 'edit_reference')} onClick={() => editRefFileRef.current?.click()} className="h-20 w-full bg-panel-2 border-2 border-dashed border-line rounded-xl flex items-center justify-center cursor-pointer overflow-hidden group relative hover:border-brand transition-all">
+                     {editReferenceImage ? (
+                       <>
+                         <img src={editReferenceImage} className="h-full w-full object-contain" referrerPolicy="no-referrer" />
+                         <div className="absolute inset-0 bg-panel/85 opacity-0 group-hover:opacity-100 transition-all flex items-center justify-center text-xs font-bold text-mist z-10">Thay ảnh đính kèm</div>
+                         <button onClick={(e) => { e.stopPropagation(); setEditReferenceImage(null); }} className="absolute top-1 right-1 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center z-20 hover:bg-red-600">×</button>
+                       </>
+                     ) : <span className="text-mist text-xs font-bold uppercase group-hover:text-brand">+ Tải ảnh tham chiếu (Tùy chọn)</span>}
+                  </FileDropzone>
+                  <input type="file" hidden ref={editRefFileRef} accept="image/*" onChange={e => onImageUpload(e, 'edit_reference')} />
+              </div>
+
+              <textarea value={editPrompt} onChange={e => setEditPrompt(e.target.value)} disabled={isEditingImage} placeholder="Viết yêu cầu chỉnh sửa..." className="w-full bg-panel-2 border border-line rounded-lg px-3 py-2 text-[14px] outline-none focus:border-brand resize-none h-16" />
+              <button onClick={handleEditImage} disabled={!editPrompt.trim() || isEditingImage} className="btn-shine w-full py-2.5 bg-brand-gradient text-white font-display font-bold rounded-full hover:bg-brand-strong disabled:opacity-50">
+                 {isEditingImage ? 'Đang xử lý...' : 'Chỉnh sửa'}
+              </button>
+            </div>
+                    </>
+                  )}
+                </React.Fragment>
+              ))}
+            </div>
+          )}
 
           </section>
         )}
@@ -2231,7 +2376,7 @@ const App: React.FC = () => {
           onBackToHome={() => { setViewMode('studio'); setCurrentStep(1); }}
         />
       ) : (
-        <HistoryView onOpenChat={handleOpenChatFromHistory} onBackToHome={() => { setViewMode('studio'); setCurrentStep(1); }} />
+        <HistoryView onOpenChat={handleOpenChatFromHistory} onRestoreImage={handleRestoreFromHistory} onBackToHome={() => { setViewMode('studio'); setCurrentStep(1); }} />
       )}
 
       {/* Feedback Modal */}
@@ -2249,26 +2394,27 @@ const App: React.FC = () => {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
               onClick={e => e.stopPropagation()}
-              className="bg-[#242526] rounded-xl shadow-2xl max-w-sm w-full overflow-hidden"
+              className="bg-panel rounded-[24px] shadow-pop max-w-sm w-full overflow-hidden"
             >
-              <div className="p-4 border-b border-[#3E4042]">
-                <h3 className="font-bold text-lg text-center">Ảnh này có đạt yêu cầu không?</h3>
+              <div className="p-4 border-b border-line">
+                <h3 className="font-display font-bold text-lg text-center text-mist">Ảnh này có đạt yêu cầu không?</h3>
               </div>
-              <div className="p-4 text-center text-white">
+              <div className="p-4 text-center text-mist">
                 <p>Phản hồi của bạn giúp AI học hỏi và tạo ra kết quả tốt hơn trong những lần sau.</p>
               </div>
-              <div className="flex border-t border-[#3E4042]">
+              <div className="flex border-t border-line">
                 <button
-                  className="flex-1 py-3 font-semibold text-white hover:bg-[#18191A] transition-colors border-r border-[#3E4042]"
+                  className="flex-1 py-3 font-semibold text-mist hover:bg-panel-2 transition-colors border-r border-line"
                   onClick={() => {
                     rateGeneratedImage(askFeedbackImage.id, 'bad').catch(() => {});
+                    setRatedGoodIds(prev => prev.filter(id => id !== askFeedbackImage.id));
                     setAskFeedbackImage(null);
                   }}
                 >
                   Không hẳn
                 </button>
                 <button
-                  className="flex-1 py-3 font-bold text-[#1877F2] hover:bg-[#18191A] transition-colors"
+                  className="flex-1 py-3 font-bold text-brand hover:bg-panel-2 transition-colors"
                   onClick={() => {
                     const newPrompt: SuccessfulPrompt = {
                       id: Date.now().toString(),
@@ -2280,7 +2426,9 @@ const App: React.FC = () => {
                     // theo dòng sản phẩm này ở lần tạo ảnh sau (không chỉ riêng trình
                     // duyệt này) — xem fetchCategoryGuidance() trong startGeneration().
                     rateGeneratedImage(askFeedbackImage.id, 'good').catch(() => {});
+                    setRatedGoodIds(prev => (prev.includes(askFeedbackImage.id) ? prev : [...prev, askFeedbackImage.id]));
                     setAskFeedbackImage(null);
+                    celebrate('Tuyệt vời! iOhk cảm ơn bạn đã chấm “Rất tốt!” nè — iOhk sẽ nhớ gu này cho lần sau.', 'proud');
                   }}
                 >
                   Rất tốt!

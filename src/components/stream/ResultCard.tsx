@@ -1,7 +1,8 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { Download, Loader2, Pin, PinOff, RotateCcw, Sparkles, Star } from 'lucide-react';
+import { Download, Pin, PinOff, RotateCcw, Sparkles, Star } from 'lucide-react';
 import { MascotWorking } from '../common/Mascot';
+import { MonkeySay } from '../common/MonkeySay';
 
 /**
  * ResultCard — thẻ kết quả trong dòng chảy.
@@ -98,12 +99,10 @@ export const ResultCard: React.FC<ResultCardProps> = ({
           Trạng thái đang tạo giữ shimmer như cũ, cũng tràn viền. */}
       {isGenerating ? (
         <div className="relative bg-ink-deep overflow-hidden">
-          <div className="aspect-[4/3] w-full bg-[linear-gradient(100deg,#fff3dc_40%,#ffe9bc_50%,#fff3dc_60%)] bg-[length:400px_100%] animate-shimmer flex flex-col items-center justify-center gap-3">
+          <div className="aspect-[4/3] w-full bg-[linear-gradient(100deg,#0A1030_40%,#1E2A5E_50%,#0A1030_60%)] bg-[length:400px_100%] animate-shimmer flex flex-col items-center justify-center gap-3 px-4">
             <MascotWorking size={92} />
-            <p className="text-xs font-semibold text-mist-2 inline-flex items-center gap-2">
-              <Loader2 size={13} className="text-brand animate-spin" />
-              {progressLabel}
-            </p>
+            {/* Trạng thái tạo ảnh do khỉ camera "nói" trong bong bóng thoại */}
+            <MonkeySay pose="camera" text={progressLabel} className="w-full max-w-md" />
           </div>
           <div className="absolute bottom-0 left-0 right-0 h-[3px] bg-line overflow-hidden">
             <div className="h-full w-1/3 bg-brand animate-progress-slide" />
@@ -159,7 +158,7 @@ export const ResultCard: React.FC<ResultCardProps> = ({
             onClick={onRate}
             className={`${actionBtn} ${
               isRated
-                ? 'bg-banana-soft border-banana text-amber-700'
+                ? 'bg-banana-soft border-banana text-banana'
                 : 'bg-panel-2 border-line text-mist-2 hover:text-mist hover:border-line-strong'
             }`}
           >

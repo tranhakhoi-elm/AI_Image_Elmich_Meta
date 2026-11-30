@@ -1,7 +1,18 @@
 import React, { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
-import { ChevronRight, Clock3, History, MessageCircle, Search } from 'lucide-react';
-import { MascotEmpty, MascotGreeting } from './Mascot';
+import { Banana, ChevronRight, Clock3, History, MessageCircle, Search, Sparkles, Star } from 'lucide-react';
+import { MascotAstro } from './Mascot';
+import { MonkeySay } from './MonkeySay';
+import { CosmicDecor } from './CosmicDecor';
+
+/** Mẹo dùng app do iOhk "mách" ở bong bóng thoại đầu trang — xoay vòng
+ *  theo ngày trong tuần (cách đơn giản, không cần state lưu trữ). */
+const MONKEY_TIPS = [
+  'Để iOhk mách nè: bấm Cmd+K (hoặc Ctrl+K) là tìm công cụ vèo vèo, khỏi cuộn tìm!',
+  'Để iOhk mách nè: ảnh nào ưng thì bấm “Rất tốt!” trong thẻ kết quả — iOhk sẽ học gu của dòng sản phẩm đó cho những lần sau.',
+  'Để iOhk mách nè: ghim 2 ảnh kết quả là so sánh được cạnh nhau trước khi chốt bản cuối đó.',
+  'Để iOhk mách nè: vào Lịch sử, bấm “Mở lại để sửa tiếp” là lấy lại nguyên cài đặt của ảnh cũ, khỏi làm lại từ đầu.',
+];
 
 export interface AppTile {
   id: string;
@@ -49,7 +60,7 @@ const GROUP_ORDER = ['Ảnh sản phẩm', 'Bao bì', 'Tiện ích', 'Khác'];
  *  giữ nhất quán trong nhóm thay vì mỗi công cụ 1 màu như trước). */
 const GROUP_CHIP: Record<string, string> = {
   'Ảnh sản phẩm': 'bg-sky text-white',
-  'Bao bì': 'bg-banana text-mist',
+  'Bao bì': 'bg-banana text-[#33270A]',
   'Tiện ích': 'bg-mint text-white',
   'Khác': 'bg-blush text-white',
 };
@@ -118,17 +129,25 @@ export const AppHomeScreen: React.FC<AppHomeScreenProps> = ({
   return (
     <div className="flex-1 w-full overflow-y-auto custom-scrollbar px-3 sm:px-6 py-6 sm:py-10 pb-24 md:pb-12">
       <div className="mx-auto w-full max-w-5xl flex flex-col gap-7 animate-rise">
-        {/* Tiêu đề + khỉ thợ chào */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-5 text-center sm:text-left">
-          <MascotGreeting size={120} className="shrink-0" />
-          <div className="space-y-1.5">
-            <h2 className="text-3xl sm:text-4xl font-display font-bold text-mist tracking-tight">
+        {/* Tiêu đề + khỉ thợ chào bằng bong bóng thoại + trang trí bay nhẹ */}
+        <div className="relative flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-5 text-center sm:text-left">
+          {/* Decor vũ trụ: hành tinh có vành + sao nhấp nháy sau cụm hero */}
+          <CosmicDecor meteor={false} />
+          {/* Chi tiết trang trí bay nhẹ — chỉ trang trí, không che nội dung */}
+          <Sparkles size={22} className="hidden sm:block absolute -top-2 left-[6%] text-banana opacity-60 animate-bob pointer-events-none" aria-hidden />
+          <Banana size={26} className="hidden sm:block absolute top-16 right-[4%] text-banana opacity-50 animate-bob pointer-events-none" style={{ animationDelay: '0.9s' }} aria-hidden />
+          <Star size={16} className="hidden sm:block absolute -bottom-1 left-[16%] text-blush opacity-60 animate-bob pointer-events-none" style={{ animationDelay: '1.7s' }} aria-hidden />
+          <Sparkles size={15} className="hidden sm:block absolute top-2 right-[18%] text-sky opacity-50 animate-bob pointer-events-none" style={{ animationDelay: '2.4s' }} aria-hidden />
+          <MascotAstro size={152} className="shrink-0" />
+          <div className="space-y-3 max-w-xl">
+            <h2 className="text-3xl sm:text-4xl font-display font-bold text-cosmic-gradient tracking-tight">
               Ai Image Elmich Studio
             </h2>
-            <p className="text-xs sm:text-sm text-mist-2">
-              Chào bạn, khỉ thợ sẵn sàng rồi! Hệ thống thiết kế đồ họa & kiểm
-              định bao bì gia dụng thông minh
-            </p>
+            <MonkeySay
+              pose="laugh"
+              className="text-left"
+              text={`Chào bạn, khỉ thợ sẵn sàng rồi! Chọn một công cụ bên dưới là mình bắt đầu việc ngay. ${MONKEY_TIPS[new Date().getDay() % MONKEY_TIPS.length]}`}
+            />
           </div>
         </div>
 
@@ -251,12 +270,11 @@ export const AppHomeScreen: React.FC<AppHomeScreenProps> = ({
         ))}
 
         {normalizedQuery && visibleTools.length === 0 && (
-          <div className="flex flex-col items-center gap-3 py-8">
-            <MascotEmpty size={88} />
-            <p className="text-center text-sm text-mist-2">
-              Khỉ thợ chưa tìm thấy công cụ nào khớp “{query}” — thử từ khoá
-              khác nhé.
-            </p>
+          <div className="max-w-md w-full mx-auto py-8">
+            <MonkeySay
+              pose="thinking"
+              text={`iOhk tìm hoài chưa thấy công cụ nào khớp “${query}” hết… Bạn thử từ khoá khác ngắn hơn, ví dụ “bao bì” hay “nền trắng” nha!`}
+            />
           </div>
         )}
 
@@ -265,7 +283,7 @@ export const AppHomeScreen: React.FC<AppHomeScreenProps> = ({
           type="button"
           onClick={onSelectChat}
           whileTap={{ scale: 0.98 }}
-          className="w-full flex items-center justify-center gap-2.5 sm:gap-3 min-h-[56px] rounded-full bg-banana text-mist shadow-card hover:brightness-105 transition-all cursor-pointer"
+          className="w-full flex items-center justify-center gap-2.5 sm:gap-3 min-h-[56px] rounded-full bg-banana text-[#33270A] shadow-card hover:brightness-105 transition-all cursor-pointer"
         >
           <MessageCircle size={24} className="sm:w-[28px] sm:h-[28px]" />
           <span className="font-display font-bold text-base sm:text-lg">Trợ lý Chat Tư Vấn Đồ Họa AI</span>

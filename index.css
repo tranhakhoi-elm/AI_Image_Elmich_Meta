@@ -2,66 +2,70 @@
 
 /*
  * ELMICH AI STUDIO — DESIGN SYSTEM
- * Phương án B (Khôi chốt 2026-11-28): "STUDIO SÁNG VUI NHỘN" — nền kem ấm
- * sáng, thẻ trắng bo tròn lớn, bóng đổ mềm ấm, xanh Elmich #1877F2 là
- * accent chính, VÀNG CHUỐI là accent phụ vui nhộn, thêm màu kẹo tiết chế
- * theo nhóm công cụ (mint / blush / sky / grape). Linh vật: khỉ thợ
- * streetwear iOhk. Khung làm việc vẫn là "dòng chảy một cột" (job stream).
+ * THEME TỐI VŨ TRỤ (Khôi lệnh trực tiếp 2026-11-30, thay phương án B nền
+ * sáng; ĐÍNH CHÍNH PALETTE cùng ngày): nền GẦN NHƯ ĐEN kiểu GALAXY thật
+ * #02030A → #050818, trường sao DÀY và SẮC + dải NGÂN HÀ chạy chéo,
+ * quầng tinh vân chỉ RẤT MỜ tông tím/xanh ĐẬM (tránh hẳn cảm giác
+ * watercolor pastel loang mềm), bề mặt KÍNH TỐI ĐẬM, chữ sáng #EEF1FF /
+ * phụ #9AA7D0, accent gradient tím → cyan, VÀNG CHUỐI #FFC93C giữ làm
+ * điểm nhấn CTA + linh vật.
+ * Linh vật: khỉ iOhk màu A + dáng PHI HÀNH GIA (pose 'astro') làm hero ở
+ * màn khóa / trang chủ / đang tải. Khung làm việc vẫn là "dòng chảy một
+ * cột" (job stream).
  *
- * Tên token GIỮ NGUYÊN từ các giai đoạn trước (ink / panel / line / mist /
- * brand…) để toàn bộ component đã dùng tự ăn theo tông mới — chỉ giá trị
- * thay đổi. `ink` giờ là nền kem sáng (canvas), `mist` là chữ nâu-đen ấm.
- * Nhãn metadata nhỏ (mã SP, kích thước, chi phí…) vẫn dùng `.spec-label`
- * mono; phím tắt hiển thị dạng phím vật lý qua `.keycap` (nay là phím
- * trắng trên nền kem). Đổi tông sau này chỉ sửa đúng file này.
+ * Tên token GIỮ NGUYÊN (ink / panel / line / mist / brand…) để toàn bộ
+ * component tự ăn theo tông mới — chỉ giá trị thay đổi. `ink` là nền vũ
+ * trụ đặc (dùng cho bề mặt nhỏ: ô nhập, lót ảnh…); nền TOÀN MÀN dùng
+ * utility `.bg-cosmic` (gradient + sao + tinh vân, background-attachment
+ * fixed). Đổi tông sau này chỉ sửa đúng file này.
  */
 @theme {
   --font-sans: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-display: "Baloo 2", "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  /* Nền & bề mặt — thang kem ấm sáng */
-  --color-ink: #fff6e9;        /* canvas chính của app (kem ấm) */
-  --color-ink-deep: #fdf1dc;   /* nền sâu hơn 1 bậc (màn khóa, lót ảnh, vùng chìm) */
-  --color-panel: #fffdf8;      /* bề mặt thẻ chính (trắng kem) */
-  --color-panel-2: #fff3dc;    /* bề mặt nâng (hover, dải phụ) */
-  --color-panel-3: #fbefd2;    /* bề mặt nâng cao nhất / ô nhập / keycap / tab */
+  /* Nền & bề mặt — galaxy gần đen + kính tối đậm */
+  --color-ink: #02030a;        /* nền vũ trụ đặc (bề mặt nhỏ, ô nhập, lót ảnh) */
+  --color-ink-deep: #010208;   /* nền sâu hơn 1 bậc (vùng chìm, lót ảnh kết quả) */
+  --color-panel: rgb(10 14 34 / 0.58);    /* thẻ kính tối đậm chính */
+  --color-panel-2: rgb(15 21 50 / 0.66);  /* bề mặt kính nâng (hover, dải phụ) */
+  --color-panel-3: rgb(21 29 66 / 0.74);  /* kính nâng cao nhất / tab / keycap */
 
-  /* Viền — nâu ấm alpha thấp, rất nhẹ (bóng mềm gánh cấu trúc chính) */
-  --color-line: rgb(43 33 24 / 0.09);
-  --color-line-strong: rgb(43 33 24 / 0.17);
+  /* Viền — sáng mờ trên nền tối */
+  --color-line: rgb(255 255 255 / 0.1);
+  --color-line-strong: rgb(255 255 255 / 0.17);
 
-  /* Thương hiệu Elmich — accent chính */
-  --color-brand: #1877f2;
-  --color-brand-strong: #0f66dc;
-  --color-brand-deep: #0b4fa8;
-  --color-brand-soft: rgb(24 119 242 / 0.1);
+  /* Accent vũ trụ — gradient tím → cyan (token brand mang giá trị tím) */
+  --color-brand: #7c5cff;
+  --color-brand-strong: #6a45f5;
+  --color-brand-deep: #38e1ff;
+  --color-brand-soft: rgb(124 92 255 / 0.14);
 
-  /* Accent phụ vui nhộn + màu kẹo theo nhóm công cụ (dùng tiết chế) */
-  --color-banana: #ffc531;
-  --color-banana-soft: #fff0c2;
-  --color-mint: #2fbf8f;
-  --color-mint-soft: #dff7ec;
-  --color-blush: #ff8fab;
-  --color-blush-soft: #ffe4ec;
-  --color-sky: #4fb3f5;
-  --color-sky-soft: #e1f1fe;
-  --color-grape: #9b8cf2;
-  --color-grape-soft: #ece9fe;
+  /* Accent phụ + màu theo nhóm công cụ (bản tối, alpha thấp) */
+  --color-banana: #ffc93c;
+  --color-banana-soft: rgb(255 201 60 / 0.13);
+  --color-mint: #2fe8a8;
+  --color-mint-soft: rgb(47 232 168 / 0.12);
+  --color-blush: #ff7eb6;
+  --color-blush-soft: rgb(255 126 182 / 0.12);
+  --color-sky: #38e1ff;
+  --color-sky-soft: rgb(56 225 255 / 0.12);
+  --color-grape: #9d8cff;
+  --color-grape-soft: rgb(157 140 255 / 0.14);
 
-  /* Chữ — nâu ấm */
-  --color-mist: #2b2118;       /* chữ chính (nâu-đen ấm) */
-  --color-mist-2: #7a6753;     /* chữ phụ (nâu xám) */
-  --color-mist-3: #9a7f63;     /* chữ mờ / gợi ý / nhãn spec */
+  /* Chữ — sáng trên nền tối */
+  --color-mist: #eef1ff;       /* chữ chính */
+  --color-mist-2: #9aa7d0;     /* chữ phụ */
+  --color-mist-3: #6e7ca8;     /* chữ mờ / gợi ý / nhãn spec */
 
-  /* Thang bo góc — bo LỚN theo phương án B */
+  /* Thang bo góc — bo LỚN giữ nguyên */
   --radius-card: 24px;
   --radius-tile: 18px;
 
-  /* Bóng đổ — MỀM ẤM (nâu vàng nhẹ, không đen gắt) */
-  --shadow-card: 0 10px 30px -12px rgb(180 120 40 / 0.18);
-  --shadow-pop: 0 24px 60px -16px rgb(146 100 30 / 0.3);
-  --shadow-brand: 0 12px 28px -10px rgb(24 119 242 / 0.45);
+  /* Bóng đổ — đen sâu + phát sáng tím cho điểm nhấn */
+  --shadow-card: 0 12px 32px -12px rgb(0 0 0 / 0.55);
+  --shadow-pop: 0 24px 60px -16px rgb(0 0 0 / 0.7);
+  --shadow-brand: 0 12px 32px -10px rgb(124 92 255 / 0.55);
 
   /* Animation nhẹ */
   --animate-shimmer: shimmer 1.6s linear infinite;
@@ -84,15 +88,164 @@
   100% { transform: translateX(320%); }
 }
 
-/* Gradient thương hiệu — dùng cho nút chính / điểm nhấn thương hiệu. */
+/* ── Hiệu ứng "sống" ──
+ * bob: khỉ/trang trí "thở" — nhún lên xuống chậm, vô hạn.
+ * wiggle: hover vào khỉ → khỉ "vẫy" nghiêng qua lại đúng 1 nhịp.
+ * shine-sweep: vệt sáng quét qua nút Tạo chính theo chu kỳ, tinh tế.
+ * confetti-fall: mảnh giấy màu rơi + xoay + mờ dần (ConfettiBurst).
+ * float: lơ lửng như ngoài không gian (khỉ phi hành gia hero).
+ * twinkle: sao nhấp nháy (đốm sao trang trí ở màn khóa / trang chủ).
+ * meteor: sao băng xẹt ngang rồi tắt (trang trí màn khóa / trang chủ).
+ * spin-slower: vành hành tinh / vòng quỹ đạo xoay rất chậm. */
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-4deg); }
+  75% { transform: rotate(4deg); }
+}
+
+@keyframes shine-sweep {
+  0%, 55% { transform: translateX(-130%) skewX(-12deg); }
+  85%, 100% { transform: translateX(240%) skewX(-12deg); }
+}
+
+@keyframes confetti-fall {
+  0% { transform: translate3d(0, -6px, 0) rotate(0deg); opacity: 1; }
+  100% { transform: translate3d(var(--confetti-drift, 0px), 190px, 0) rotate(var(--confetti-spin, 320deg)); opacity: 0; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(-1deg); }
+  50% { transform: translateY(-12px) rotate(1.2deg); }
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+@keyframes meteor {
+  0% { transform: translate3d(0, 0, 0) rotate(0.001deg); opacity: 0; }
+  6% { opacity: 1; }
+  22% { transform: translate3d(-46vw, 24vh, 0) rotate(0.001deg); opacity: 0; }
+  100% { transform: translate3d(-46vw, 24vh, 0) rotate(0.001deg); opacity: 0; }
+}
+
+@keyframes spin-slower {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.animate-bob {
+  animation: bob 3.2s ease-in-out infinite;
+}
+
+/* Lơ lửng không trọng lực — khỉ phi hành gia ở các màn hero. */
+.animate-float {
+  animation: float 5.5s ease-in-out infinite;
+}
+
+/* Sao nhấp nháy — đốm sao trang trí (đặt animation-delay inline để lệch pha). */
+.animate-twinkle {
+  animation: twinkle 2.8s ease-in-out infinite;
+}
+
+/* Sao băng — phần tử là vệt gradient mảnh, chạy theo chu kỳ dài, phần lớn thời gian ẩn. */
+.animate-meteor {
+  animation: meteor 7s linear infinite;
+}
+
+.animate-spin-slower {
+  animation: spin-slower 46s linear infinite;
+}
+
+/* Hover vào khỉ: thay nhịp "thở" bằng 1 nhịp "vẫy" rồi quay lại thở. */
+.mascot-hover:hover {
+  animation: wiggle 0.5s ease-in-out 1;
+}
+
+/* Vệt sáng quét trên nút hành động chính (nút Tạo ở FixBar…). */
+.btn-shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-shine::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 45%;
+  background: linear-gradient(100deg, transparent 0%, rgb(255 255 255 / 0.45) 50%, transparent 100%);
+  transform: translateX(-130%) skewX(-12deg);
+  animation: shine-sweep 3.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* Một mảnh confetti — vị trí/màu/trì hoãn do ConfettiBurst đặt inline. */
+.confetti-piece {
+  position: absolute;
+  top: 0;
+  border-radius: 2px;
+  pointer-events: none;
+  animation: confetti-fall 1.2s cubic-bezier(0.2, 0.7, 0.4, 1) forwards;
+}
+
+/* Gradient thương hiệu vũ trụ — nút chính / điểm nhấn: tím → cyan. */
 @utility bg-brand-gradient {
-  background-image: linear-gradient(135deg, #2b8af7 0%, #1877f2 55%, #0f66dc 100%);
+  background-image: linear-gradient(135deg, #8a6bff 0%, #7c5cff 45%, #38e1ff 130%);
+}
+
+/* Chữ gradient tím → cyan — tiêu đề màn chính. */
+@utility text-cosmic-gradient {
+  background-image: linear-gradient(92deg, #b7a6ff 0%, #7c5cff 38%, #38e1ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/*
+ * .bg-cosmic — nền TOÀN MÀN GALAXY: nền gần đen #050818 → #02030A,
+ * quầng tinh vân RẤT MỜ tông tím/xanh ĐẬM ở hai góc, DẢI NGÂN HÀ chạy
+ * chéo (vệt sáng mảnh tập trung sao nhỏ), và trường sao DÀY 2 mật độ
+ * (sao sắc 1px + sao sáng 1.5–2px). background-attachment: fixed để sao
+ * đứng yên theo khung nhìn khi cuộn. Dùng cho root App / Chat / màn khóa.
+ */
+@utility bg-cosmic {
+  background-color: #02030a;
+  background-image:
+    radial-gradient(ellipse 85% 52% at 12% -10%, rgb(62 38 168 / 0.13), transparent 62%),
+    radial-gradient(ellipse 70% 46% at 92% 112%, rgb(14 78 110 / 0.1), transparent 62%),
+    linear-gradient(118deg, transparent 41%, rgb(168 184 255 / 0.05) 47.5%, rgb(208 218 255 / 0.1) 50%, rgb(168 184 255 / 0.05) 52.5%, transparent 59%),
+    radial-gradient(ellipse 125% 95% at 50% -10%, #050818 0%, #02030a 58%),
+    radial-gradient(1.5px 1.5px at 22px 34px, rgb(255 255 255 / 0.95) 50%, transparent 52%),
+    radial-gradient(1px 1px at 130px 96px, rgb(198 212 255 / 0.85) 50%, transparent 52%),
+    radial-gradient(1px 1px at 74px 150px, rgb(255 255 255 / 0.75) 50%, transparent 52%),
+    radial-gradient(2px 2px at 168px 178px, rgb(255 255 255 / 0.8) 50%, transparent 52%),
+    radial-gradient(1px 1px at 44px 210px, rgb(168 224 255 / 0.8) 50%, transparent 52%),
+    radial-gradient(1.5px 1.5px at 236px 60px, rgb(255 255 255 / 0.9) 50%, transparent 52%),
+    radial-gradient(1px 1px at 292px 150px, rgb(255 255 255 / 0.65) 50%, transparent 52%),
+    radial-gradient(1px 1px at 18px 22px, rgb(255 255 255 / 0.8) 50%, transparent 52%),
+    radial-gradient(1px 1px at 66px 84px, rgb(198 212 255 / 0.65) 50%, transparent 52%),
+    radial-gradient(1.5px 1.5px at 112px 40px, rgb(255 255 255 / 0.7) 50%, transparent 52%),
+    radial-gradient(1px 1px at 148px 128px, rgb(255 255 255 / 0.6) 50%, transparent 52%),
+    radial-gradient(1px 1px at 96px 168px, rgb(168 224 255 / 0.55) 50%, transparent 52%),
+    radial-gradient(1px 1px at 30px 190px, rgb(255 255 255 / 0.5) 50%, transparent 52%);
+  background-size:
+    100% 100%, 100% 100%, 100% 100%, 100% 100%,
+    320px 260px, 320px 260px, 320px 260px, 320px 260px, 320px 260px, 320px 260px, 320px 260px,
+    190px 215px, 190px 215px, 190px 215px, 190px 215px, 190px 215px, 190px 215px;
+  background-attachment: fixed;
 }
 
 /*
  * .spec-label — nhãn dữ liệu nhỏ: mono, viết hoa, cỡ nhỏ, tracking rộng.
  * Dùng cho metadata: mã mục, phiên bản, model, thời gian, chi phí, tiêu
- * đề nhóm… Nay theo tông nâu ấm của phương án B.
+ * đề nhóm… Theo tông chữ mờ vũ trụ.
  */
 .spec-label {
   font-family: var(--font-mono);
@@ -106,16 +259,16 @@
 
 /* Biến thể màu cho nhãn spec khi cần nhấn (trạng thái chọn / đã duyệt) */
 .spec-label.is-brand {
-  color: var(--color-brand);
+  color: var(--color-brand-deep);
 }
 
 .spec-label.is-amber {
-  color: #d97706;
+  color: #ffc93c;
 }
 
 /*
  * .keycap — phím tắt hiển thị như phím vật lý (Raycast): nay là phím
- * TRẮNG trên nền kem, viền nâu nhạt + viền đáy dày hơn + bóng nhẹ.
+ * KÍNH TỐI trên nền vũ trụ, viền sáng mờ + viền đáy dày hơn + bóng nhẹ.
  */
 .keycap {
   display: inline-flex;
@@ -123,12 +276,12 @@
   justify-content: center;
   min-width: 20px;
   padding: 2px 5px;
-  background: #ffffff;
-  border: 1px solid rgb(43 33 24 / 0.14);
+  background: rgb(255 255 255 / 0.07);
+  border: 1px solid rgb(255 255 255 / 0.14);
   border-bottom-width: 2px;
-  border-bottom-color: rgb(43 33 24 / 0.22);
+  border-bottom-color: rgb(255 255 255 / 0.22);
   border-radius: 6px;
-  box-shadow: 0 1px 2px rgb(180 120 40 / 0.12);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
   font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 500;
@@ -138,7 +291,12 @@
 }
 
 body {
-  background-color: var(--color-ink);
+  background-color: #02030a;
+  background-image:
+    radial-gradient(ellipse 85% 52% at 12% -10%, rgb(62 38 168 / 0.13), transparent 62%),
+    radial-gradient(ellipse 70% 46% at 92% 112%, rgb(14 78 110 / 0.1), transparent 62%),
+    radial-gradient(ellipse 125% 95% at 50% -10%, #050818 0%, #02030a 58%);
+  background-attachment: fixed;
   color: var(--color-mist);
   font-family: var(--font-sans);
   -webkit-tap-highlight-color: transparent;
@@ -146,13 +304,13 @@ body {
 }
 
 ::selection {
-  background: rgb(24 119 242 / 0.25);
+  background: rgb(124 92 255 / 0.4);
 }
 
 /* Scrollbar mảnh toàn app (bổ sung cho .custom-scrollbar sẵn có) */
 html {
   scrollbar-width: thin;
-  scrollbar-color: rgb(146 124 102 / 0.45) transparent;
+  scrollbar-color: rgb(154 167 208 / 0.4) transparent;
 }
 
 /* Safe area support for iOS notched screens and Android gesture bars */

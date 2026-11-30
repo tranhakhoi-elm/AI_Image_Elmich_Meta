@@ -769,7 +769,7 @@ export const evaluatePropSelection = (selectedPropsCount: number): {
     return {
       isOptimal: false,
       statusText: 'Chưa chọn đạo cụ (Nên chọn 1 Bục + 1-2 Giác quan)',
-      badgeColor: 'text-gray-400 bg-gray-800/60 border-gray-700'
+      badgeColor: 'text-banana bg-banana-soft border-banana/40'
     };
   }
   if (selectedPropsCount <= 3) {
